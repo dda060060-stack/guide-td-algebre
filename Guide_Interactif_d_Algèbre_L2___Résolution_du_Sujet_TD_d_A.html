@@ -1,0 +1,2763 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="handbook">
+  <title>Algèbre linéaire L2 — Guide pas à pas du TD complet</title>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Handbook) */
+      --background: #ffffff;
+      --surface-container-low: #f3f2f1;
+      --surface-container: #e8e7e5;
+      --surface-container-high: #dbdad9;
+
+      /* Ink */
+      --on-surface: #0b0c0c;
+      --on-surface-variant: #505a5f;
+
+      /* Rules */
+      --outline: #0b0c0c;
+      --outline-variant: #b1b4b6;
+
+      /* Accents */
+      --primary: #162e51;
+      --on-primary: #ffffff;
+      --primary-container: #d2e2f1;
+      --on-primary-container: #0c2d4a;
+      --secondary: #4c2c92;
+      --tertiary: #1a569e;
+      --error: #d4351c;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #1a569e;
+      --data-2: #c75a0a;
+      --data-3: #28a197;
+      --data-4: #4c2c92;
+      --data-context: #b1b4b6;
+
+      /* Fonts */
+      --font-headline: 'Public Sans', sans-serif;
+      --font-body: 'Public Sans', sans-serif;
+      --font-label: 'Public Sans', sans-serif;
+
+      /* Shape */
+      --rounded: 0;
+      --rounded-lg: 0;
+      --rounded-full: 0;
+
+      /* Style effects */
+      --button-ground-color: #091526;
+      --button-ground-sec-color: #858686;
+      --top-index-rule: 6px solid var(--primary);
+      --inset-rule: 5px solid var(--tertiary);
+      --error-rule: 5px solid var(--error);
+      --positive-rule: 5px solid var(--positive);
+      --button-ground: 0 2px 0 var(--button-ground-color);
+      --button-ground-secondary: 0 2px 0 var(--button-ground-sec-color);
+      --focus-yellow: #ffdd00;
+      --focus-ring: 3px solid var(--focus-yellow);
+      --focus-bar: inset 0 0 0 2px var(--on-surface);
+      --focus-underline: 0 -2px var(--focus-yellow), 0 4px var(--on-surface);
+
+      /* Shared semantic & focus tokens */
+      --positive: #00703c;
+      --positive-bg: #e6f4ec;
+      --warning: #b54708;
+      --warning-bg: #fdf2e9;
+      --error-bg: #fceae7;
+      --focus: var(--primary);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.25rem, 1.35rem + 3.2vw, 3.5rem);
+      --headline-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.25rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4375rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.2vw, 1.15rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    .page-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: var(--space-xl);
+      padding: var(--space-lg) 0 var(--space-2xl);
+      max-width: 1200px;
+      margin: 0 auto;
+      align-items: start;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm);
+      letter-spacing: -0.01em;
+      line-height: 1.12;
+      text-align: left;
+    }
+    h1 {
+      font-size: var(--display-size);
+      font-weight: 800;
+      margin-top: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    h2 {
+      font-size: var(--headline-size);
+      font-weight: 800;
+      margin-top: var(--space-2xl);
+      padding-top: var(--space-lg);
+      border-top: var(--top-index-rule);
+    }
+    h3 {
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      margin-top: var(--space-lg);
+    }
+    p {
+      margin: 0 0 var(--space-md);
+      max-width: 68ch;
+    }
+    ul, ol {
+      margin: 0 0 var(--space-md);
+      padding-left: var(--space-lg);
+      max-width: 68ch;
+    }
+    li { margin-bottom: var(--space-xs); }
+
+    a {
+      color: var(--tertiary);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+    a:hover {
+      text-decoration-thickness: 3px;
+    }
+    a:visited {
+      color: var(--secondary);
+    }
+    a:focus-visible {
+      outline: none;
+      background: var(--focus-yellow);
+      color: var(--on-surface);
+      text-decoration: none;
+      box-shadow: var(--focus-underline);
+    }
+
+    /* Handbook treatments */
+    .index-header {
+      border-top: var(--top-index-rule);
+      border-bottom: 1px solid var(--on-surface);
+      padding: var(--space-sm) 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+    }
+
+    .lead {
+      font-size: var(--subhead-size);
+      line-height: 1.45;
+      color: var(--on-surface);
+      max-width: 64ch;
+      margin-bottom: var(--space-lg);
+    }
+
+    .status-tag {
+      display: inline-block;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+    .status-tag--ok {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+    .status-tag--warn {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 28px;
+      padding: 0 var(--space-xs);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 800;
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .inset {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+      margin: var(--space-md) 0 var(--space-lg);
+    }
+    .inset--white {
+      background: var(--background);
+    }
+    .inset--positive {
+      border-left: var(--positive-rule);
+      background: var(--positive-bg);
+    }
+    .inset--error {
+      border-left: var(--error-rule);
+      background: var(--error-bg);
+    }
+
+    /* Buttons (Handbook grounded ledge) */
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      line-height: 1.2;
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 0;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      box-shadow: var(--button-ground);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+      text-align: left;
+    }
+    .button:hover {
+      background: var(--on-primary-container);
+    }
+    .button:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+    .button:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 0;
+      box-shadow: var(--focus-bar);
+    }
+    .button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .button--secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--button-ground-secondary);
+    }
+    .button--secondary:hover {
+      background: var(--surface-container);
+    }
+    .button--secondary[aria-pressed="true"],
+    .button--secondary.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--button-ground);
+    }
+    .button--danger {
+      background: var(--background);
+      color: var(--error);
+      border: 2px solid var(--error);
+      box-shadow: none;
+    }
+    .button--danger:hover {
+      background: var(--error-bg);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: flex-end;
+      margin: var(--space-sm) 0;
+    }
+
+    /* Key figures strip */
+    .figure-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+      gap: var(--space-md);
+      margin: var(--space-lg) 0;
+    }
+    .key-figure {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+    }
+    .key-figure__label {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .key-figure__value {
+      font-size: var(--headline-size);
+      font-weight: 800;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      margin-bottom: var(--space-xs);
+    }
+    .key-figure__desc {
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    /* Statement box (Enoncé du TD) */
+    .statement-box {
+      border-top: 2px solid var(--on-surface);
+      border-bottom: 2px solid var(--on-surface);
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+      margin: var(--space-md) 0 var(--space-lg);
+    }
+    .statement-box__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    /* Step blocks */
+    .step-block {
+      border-bottom: 1px solid var(--outline-variant);
+      padding: var(--space-lg) 0;
+    }
+    .step-block__head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-md);
+    }
+    .step-block__title-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex: 1 1 320px;
+    }
+    .step-block__title-wrap h3 {
+      margin: 0;
+    }
+
+    .mastery-check {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: 2px solid var(--outline-variant);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      user-select: none;
+    }
+    .mastery-check input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      margin: 0;
+      cursor: pointer;
+    }
+    .mastery-check.is-done {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+
+    /* Math display blocks */
+    .math-block {
+      background: var(--surface-container-low);
+      border-left: 3px solid var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      margin: var(--space-sm) 0 var(--space-md);
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+      margin: var(--space-md) 0;
+    }
+    .calc-item {
+      border-left: 3px solid var(--outline-variant);
+      padding-left: var(--space-md);
+    }
+
+    /* 4-Level Pedagogy Decoder */
+    .decoder {
+      border: 2px solid var(--primary);
+      background: var(--background);
+      margin: var(--space-lg) 0;
+    }
+    .decoder__bar {
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .decoder__bar-title {
+      font-weight: 800;
+      font-size: 0.9375rem;
+    }
+    .decoder__tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .decoder__btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      color: var(--on-surface);
+      border: 2px solid var(--outline-variant);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .decoder__btn:hover {
+      background: var(--surface-container);
+    }
+    .decoder__btn:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 0;
+      box-shadow: var(--focus-bar);
+    }
+    .decoder__btn[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .decoder__body {
+      padding: var(--space-md) var(--space-lg);
+    }
+    .decoder__body p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Tables (Handbook ruled, no vertical lines) */
+    .table-wrap {
+      overflow-x: auto;
+      margin: var(--space-md) 0 var(--space-lg);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+      text-align: left;
+    }
+    th, td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    thead th {
+      font-weight: 700;
+      border-bottom: 2px solid var(--on-surface);
+      background: var(--background);
+    }
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Collapsible details */
+    details.inline-detail {
+      border-left: 3px solid var(--outline-variant);
+      padding-left: var(--space-md);
+      margin: var(--space-sm) 0 var(--space-md);
+    }
+    details.inline-detail summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--tertiary);
+      padding: var(--space-xs) 0;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+    details.inline-detail summary:focus-visible {
+      outline: none;
+      background: var(--focus-yellow);
+      color: var(--on-surface);
+      box-shadow: var(--focus-underline);
+    }
+
+    /* Interactive Tool Panels & Forms */
+    .tool-panel {
+      border-top: var(--top-index-rule);
+      border-bottom: 2px solid var(--on-surface);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      margin: var(--space-xl) 0;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: var(--space-md);
+      margin: var(--space-md) 0;
+      align-items: end;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field label {
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .field__hint {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .field input[type="number"] {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+      width: 100%;
+    }
+    .field select {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-lg) var(--space-xs) var(--space-sm);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+      width: 100%;
+    }
+    .field input[type="range"] {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .field input:focus-visible,
+    .field select:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 0;
+      box-shadow: var(--focus-bar);
+    }
+
+    .sim-output {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-md) var(--space-lg);
+      margin-top: var(--space-md);
+    }
+    .sim-step {
+      padding: var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .sim-step:last-child {
+      border-bottom: 0;
+    }
+
+    .chart-box {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-md);
+      margin-top: var(--space-md);
+      min-height: 360px;
+      position: relative;
+    }
+    .chart-box canvas {
+      width: 100% !important;
+      height: 330px !important;
+    }
+
+    /* Quiz */
+    .quiz-card {
+      border-bottom: 2px solid var(--outline-variant);
+      padding: var(--space-lg) 0;
+    }
+    .quiz-options {
+      display: grid;
+      gap: var(--space-sm);
+      margin: var(--space-md) 0;
+    }
+    .quiz-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: 2px solid var(--outline-variant);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      text-align: left;
+      cursor: pointer;
+    }
+    .quiz-opt:hover {
+      background: var(--surface-container);
+    }
+    .quiz-opt:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 0;
+      box-shadow: var(--focus-bar);
+    }
+    .quiz-opt.is-selected {
+      border-color: var(--primary);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 700;
+    }
+    .quiz-opt.is-correct {
+      border-color: var(--positive);
+      background: var(--positive-bg);
+      color: var(--positive);
+      font-weight: 700;
+    }
+    .quiz-opt.is-wrong {
+      border-color: var(--error);
+      background: var(--error-bg);
+      color: var(--error);
+      font-weight: 700;
+    }
+
+    /* Right Rail (Aside) */
+    .toc-rail {
+      position: sticky;
+      top: var(--space-lg);
+      border-top: var(--top-index-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+    }
+    .toc-rail__title {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-sm);
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 var(--space-md);
+    }
+    .toc-list li {
+      border-bottom: 1px solid var(--outline-variant);
+      margin: 0;
+    }
+    .toc-list a {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) 0;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--on-surface);
+    }
+    .toc-list a:hover {
+      color: var(--tertiary);
+      text-decoration: underline;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      background: var(--surface-container);
+      border: 1px solid var(--outline);
+      margin: var(--space-xs) 0 var(--space-sm);
+    }
+    .progress-bar__fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Mobile quick nav (hidden on desktop) */
+    .mobile-jump {
+      display: none;
+      background: var(--surface-container-low);
+      border-left: var(--inset-rule);
+      padding: var(--space-sm) var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    /* Summary list */
+    .summary-list {
+      border-top: 1px solid var(--outline-variant);
+      margin: var(--space-md) 0;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline-variant);
+      flex-wrap: wrap;
+    }
+    .summary-row__key { font-weight: 700; }
+    .summary-row__val { font-variant-numeric: tabular-nums; }
+
+    /* Reflexes checklist */
+    .reflex-item {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .reflex-item__head {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-xs);
+    }
+
+    .inline-msg {
+      margin-top: var(--space-sm);
+      font-weight: 700;
+      color: var(--primary);
+      min-height: 1.5em;
+    }
+    .inline-msg--error {
+      color: var(--error);
+    }
+
+    @media (max-width: 960px) {
+      .page-grid { grid-template-columns: minmax(0, 1fr); }
+      .toc-rail { position: static; }
+    }
+    @media (max-width: 640px) {
+      .page-grid { grid-template-columns: 1fr; }
+      aside { display: none; }
+      .mobile-jump { display: block; }
+      .page-shell { padding: var(--space-sm); }
+      .tool-panel { padding: var(--space-md); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header>
+      <div class="index-header">
+        <span>Algèbre linéaire L2 (EEA · EI · ELN)</span>
+        <span>Guide de résolution pas à pas du TD</span>
+      </div>
+
+      <h1>Comprendre et résoudre le TD d'algèbre linéaire, étape par étape</h1>
+      <p class="lead">
+        Ce manuel interactif décompose intégralement les trois exercices du sujet de Travaux Dirigés : formes bilinéaires et quadratiques, diagonalisation d'une matrice $3\times 3$ avec exponentielle de matrice, et résolution de suites récurrentes couplées. Chaque calcul est détaillé sans étape cachée pour quelqu'un qui découvre l'algèbre linéaire pour la première fois.
+      </p>
+
+      <nav class="mobile-jump" aria-label="Navigation rapide mobile">
+        <strong>Accès direct :</strong>
+        <a href="#ex1">Ex. 1</a> ·
+        <a href="#sim-gauss">Simulateur Gauss</a> ·
+        <a href="#ex2">Ex. 2</a> ·
+        <a href="#ex3">Ex. 3</a> ·
+        <a href="#sim-suites">Simulateur Suites</a> ·
+        <a href="#quiz">Quiz</a> ·
+        <a href="#reflexes">Réflexes</a>
+      </nav>
+
+      <div class="inset" id="global-controls">
+        <p style="margin-bottom: var(--space-xs);"><strong>Réglez votre niveau d'explication pour tout le document :</strong></p>
+        <p style="margin-bottom: var(--space-sm); color: var(--on-surface-variant); font-size: 0.9375rem;">
+          Chaque grand concept possède quatre grilles de lecture. Vous pouvez changer de niveau globalement ici, ou localement dans chaque encadré bleu.
+        </p>
+        <div class="btn-row" role="group" aria-label="Niveau pédagogique global">
+          <button type="button" class="button button--secondary" id="global-lvl-1" onclick="setGlobalLevel('enfant')">1. Enfant de 10 ans</button>
+          <button type="button" class="button button--secondary is-active" id="global-lvl-2" onclick="setGlobalLevel('debutant')">2. Étudiant débutant</button>
+          <button type="button" class="button button--secondary" id="global-lvl-3" onclick="setGlobalLevel('examen')">3. Examen L2</button>
+          <button type="button" class="button button--secondary" id="global-lvl-4" onclick="setGlobalLevel('ingenieur')">4. Ingénieur EEA</button>
+        </div>
+        <div class="btn-row" style="margin-top: var(--space-md);">
+          <button type="button" class="button" onclick="exportSummarySheet()">Télécharger ma fiche mémo (.txt)</button>
+          <button type="button" class="button button--danger" id="btn-reset-progress" onclick="resetAllProgress(this)">Réinitialiser ma progression</button>
+        </div>
+        <div id="global-status-msg" class="inline-msg" aria-live="polite"></div>
+      </div>
+
+      <div class="figure-strip">
+        <div class="key-figure">
+          <div class="key-figure__label">Couverture du sujet</div>
+          <div class="key-figure__value">3 exercices</div>
+          <p class="key-figure__desc">Toutes les questions résolues et vérifiées.</p>
+        </div>
+        <div class="key-figure">
+          <div class="key-figure__label">Parcours guidé</div>
+          <div class="key-figure__value" id="hero-progress-val">0 / 14</div>
+          <p class="key-figure__desc">Étapes marquées comme comprises.</p>
+        </div>
+        <div class="key-figure">
+          <div class="key-figure__label">Score au quiz</div>
+          <div class="key-figure__value" id="hero-quiz-val">0 / 8</div>
+          <p class="key-figure__desc">Questions d'entraînement validées.</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-grid">
+      <main>
+        <!-- =========================================================
+             EXERCICE 1
+        ========================================================== -->
+        <section id="ex1">
+          <h2>Exercice 1 — Formes bilinéaires, changement de base et réduction de Gauss</h2>
+
+          <div class="statement-box">
+            <div class="statement-box__header">
+              <span class="status-tag">Énoncé officiel — Exercice 1</span>
+              <span style="font-size: 0.875rem; color: var(--on-surface-variant);">Chapitre : Formes bilinéaires et quadratiques</span>
+            </div>
+            <p><strong>1.</strong> Soit l'application $b$ de $\mathbb{R}^3$ (c'est-à-dire $\mathbb{R}^3 \times \mathbb{R}^3 \to \mathbb{R}$) définie par :
+              $b(x, y) = x_1 y_1 + 3 x_1 y_2 + 3 x_2 y_1 - x_2 y_2 - 3 x_3 y_3$.</p>
+            <ol type="a">
+              <li>Montrer que $b$ est une forme bilinéaire.</li>
+              <li>Déterminer la matrice de $b$ dans la base $\mathcal{B} = \{e_1 = (0, 1, 1),\; e_2 = (-1, 0, 2),\; e_3 = (1, -1, 2)\}$. La forme bilinéaire $b$ est-elle symétrique ?</li>
+              <li>Écrire la forme quadratique $q$ associée à $b$.</li>
+            </ol>
+            <p><strong>2.</strong> Soit la matrice suivante associée à une forme bilinéaire :
+              $A = \begin{pmatrix} 1 & -3 & 0 \\ 0 & 2 & -1 \\ 5 & 2 & 0 \end{pmatrix}$. Écrire l'expression de la forme bilinéaire associée à cette matrice.</p>
+            <p style="margin-bottom: 0;"><strong>3.</strong> Déterminer le rang et la signature des formes quadratiques suivantes :
+              (a) $g(x, y, z) = x^2 + y^2 - 4xy - 3z^2 + 4xz - 5yz$ ;
+              (b) $h(x, y, z, t) = 2xy + 2zt - 2yz - 2xt$.</p>
+          </div>
+
+          <div class="decoder" data-concept="bilineaire" id="decoder-bilineaire"></div>
+
+          <!-- Étape 1.1 -->
+          <article class="step-block" id="step-1-1">
+            <div class="step-block__head">
+              <div class="step-block__title-wrap">
+                <span class="step-badge">1.1</span>
+                <h3>Question 1.a — Montrer que $b$ est une forme bilinéaire</h3>
+              </div>
+              <label class="mastery-check" id="wrap-check-1-1">
+                <input type="checkbox" id="check-1-1" onchange="toggleStep('1-1', this.checked)">
+                <span>Étape maîtrisée</span>
+              </label>
+            </div>
+            <p>
+              <strong>L'idée simple :</strong> une application $b(x, y)$ qui prend deux vecteurs $x$ et $y$ pour fabriquer un seul nombre réel est <em>bilinéaire</em> si elle respecte l'addition et la multiplication par un nombre, <strong>séparément</strong> pour $x$ (en bloquant $y$) et pour $y$ (en bloquant $x$).
+            </p>
+            <p><strong>1. Linéarité par rapport à la première variable ($x$) :</strong> on fixe $y = (y_1, y_2, y_3)$, et on prend deux vecteurs $x = (x_1, x_2, x_3)$, $x' = (x'_1, x'_2, x'_3)$ ainsi qu'un nombre réel $\alpha \in \mathbb{R}$. Le vecteur somme s'écrit $x + \alpha x' = (x_1 + \alpha x'_1,\; x_2 + \alpha x'_2,\; x_3 + \alpha x'_3)$. On remplace dans la formule de $b$ :</p>
+            <div class="math-block">
+              $$b(x + \alpha x', y) = (x_1 + \alpha x'_1)y_1 + 3(x_1 + \alpha x'_1)y_2 + 3(x_2 + \alpha x'_2)y_1 - (x_2 + \alpha x'_2)y_2 - 3(x_3 + \alpha x'_3)y_3$$
+            </div>
+            <p>On développe chaque parenthèse, puis on trie d'un côté tous les termes sans $\alpha$ et de l'autre côté tous les termes multipliés par $\alpha$ :</p>
+            <div class="math-block">
+              $$b(x + \alpha x', y) = \underbrace{(x_1 y_1 + 3x_1 y_2 + 3x_2 y_1 - x_2 y_2 - 3x_3 y_3)}_{b(x, y)} + \alpha\underbrace{(x'_1 y_1 + 3x'_1 y_2 + 3x'_2 y_1 - x'_2 y_2 - 3x'_3 y_3)}_{b(x', y)} = b(x, y) + \alpha b(x', y).$$
+            </div>
+            <p><strong>2. Linéarité par rapport à la deuxième variable ($y$) :</strong> on fait exactement la même vérification en fixant $x$ et en prenant $y + \beta y'$ :</p>
+            <div class="math-block">
+              $$b(x, y + \beta y') = x_1(y_1 + \beta y'_1) + 3x_1(y_2 + \beta y'_2) + 3x_2(y_1 + \beta y'_1) - x_2(y_2 + \beta y'_2) - 3x_3(y_3 + \beta y'_3) = b(x, y) + \beta b(x, y').$$
+            </div>
+            <div class="inset">
+              <strong>Règle pratique pour reconnaître d'un coup d'œil :</strong> une expression en $(x_1, x_2, x_3)$ et $(y_1, y_2, y_3)$ est bilinéaire si et seulement si c'est une somme de termes du type $\text{nombre} \times x_i \times y_j$. S'il y avait un $+1$ tout seul, un $x_1^2$ ou un $x_1 y_1 y_2$, ce ne serait <em>pas</em> bilinéaire.
+            </div>
+          </article>
+
+          <!-- Étape 1.2 -->
+          <article class="step-block" id="step-1-2">
+            <div class="step-block__head">
+              <div class="step-block__title-wrap">
+                <span class="step-badge">1.2</span>
+                <h3>Question 1.b — Symétrie et matrice de $b$ dans la base $\mathcal{B}$</h3>
+              </div>
+              <label class="mastery-check" id="wrap-check-1-2">
+                <input type="checkbox" id="check-1-2" onchange="toggleStep('1-2', this.checked)">
+                <span>Étape maîtrisée</span>
+              </label>
+            </div>
+            <p><strong>Première vérification : $b$ est-elle symétrique ?</strong></p>
+            <p>Une forme bilinéaire est symétrique si échanger les rôles de $x$ et $y$ ne change rien au résultat ($b(y, x) = b(x, y)$). Calculons $b(y, x)$ :</p>
+            <div class="math-block">
+              $$b(y, x) = y_1 x_1 + 3 y_1 x_2 + 3 y_2 x_1 - y_2 x_2 - 3 y_3 x_3 = x_1 y_1 + 3 x_1 y_2 + 3 x_2 y_1 - x_2 y_2 - 3 x_3 y_3 = b(x, y).$$
+            </div>
+            <p><strong>Conclusion : oui, $b$ est symétrique.</strong> Cela va nous faire gagner beaucoup de temps : dans la matrice $M_{\mathcal{B}}$ de coefficient général $m_{ij} = b(e_i, e_j)$, on aura $m_{ji} = m_{ij}$ ! Il suffit donc de calculer $6$ coefficients au lieu de $9$.</p>
+
+            <p><strong>Méthode 1 (calcul direct des $b(e_i, e_j)$) :</strong> avec $e_1 = (0, 1, 1)$, $e_2 = (-1, 0, 2)$ et $e_3 = (1, -1, 2)$, on applique la formule $b(x,y) = x_1 y_1 + 3x_1 y_2 + 3x_2 y_1 - x_2 y_2 - 3x_3 y_3$ :</p>
+            <div class="calc-grid">
+              <div class="calc-item">
+                <p><strong>Ligne 1 ($e_1$) :</strong></p>
+                <p>$b(e_1, e_1) = 0 + 0 + 0 - 1(1) - 3(1)(1) = \mathbf{-4}$</p>
+                <p>$b(e_1, e_2) = 0 + 0 + 3(1)(-1) - 0 - 3(1)(2) = \mathbf{-9}$</p>
+                <p>$b(e_1, e_3) = 0 + 0 + 3(1)(1) - 1(-1) - 3(1)(2) = 3 + 1 - 6 = \mathbf{-2}$</p>
+              </div>
+              <div class="calc-item">
+                <p><strong>Lignes 2 et 3 ($e_2, e_3$) :</strong></p>
+                <p>$b(e_2, e_2) = (-1)(-1) + 0 + 0 - 0 - 3(2)(2) = 1 - 12 = \mathbf{-11}$</p>
+                <p>$b(e_2, e_3) = (-1)(1) + 3(-1)(-1) + 0 - 0 - 3(2)(2) = -1 + 3 - 12 = \mathbf{-10}$</p>
+                <p>$b(e_3, e_3) = 1(1) + 3(1)(-1) + 3(-1)(1) - (-1)(-1) - 3(2)(2) = 1 - 3 - 3 - 1 - 12 = \mathbf{-18}$</p>
+              </div>
+            </div>
+            <p>On range chaque $b(e_i, e_j)$ à la ligne $i$, colonne $j$ :</p>
+            <div class="math-block">
+              $$M_{\mathcal{B}} = \begin{pmatrix} -4 & -9 & -2 \\ -9 & -11 & -10 \\ -2 & -10 & -18 \end{pmatrix}.$$
+            </div>
+
+            <details class="inline-detail">
+              <summary>Méthode 2 (vérification par changement de base $M_{\mathcal{B}} = {}^t P M_0 P$)</summary>
+              <p>Dans la base canonique, la matrice de $b$ est $M_0 = \begin{pmatrix} 1 & 3 & 0 \\ 3 & -1 & 0 \\ 0 & 0 & -3 \end{pmatrix}$ et la matrice de passage dont les colonnes sont $e_1, e_2, e_3$ vaut $P = \begin{pmatrix} 0 & -1 & 1 \\ 1 & 0 & -1 \\ 1 & 2 & 2 \end{pmatrix}$.</p>
+              <p>Calculons d'abord $M_0 P = \begin{pmatrix} 3 & -1 & -2 \\ -1 & -3 & 4 \\ -3 & -6 & -6 \end{pmatrix}$, puis multiplions à gauche par ${}^t P = \begin{pmatrix} 0 & 1 & 1 \\ -1 & 0 & 2 \\ 1 & -1 & 2 \end{pmatrix}$ :</p>
+              <div class="math-block">
+                $$M_{\mathcal{B}} = {}^t P M_0 P = \begin{pmatrix} 0 & 1 & 1 \\ -1 & 0 & 2 \\ 1 & -1 & 2 \end{pmatrix} \begin{pmatrix} 3 & -1 & -2 \\ -1 & -3 & 4 \\ -3 & -6 & -6 \end{pmatrix} = \begin{pmatrix} -4 & -9 & -2 \\ -9 & -11 & -10 \\ -2 & -10 & -18 \end{pmatrix}.$$
+              </div>
+              <p>On retrouve exactement la même matrice : le calcul est vérifié à 100 % !</p>
+            </details>
+          </article>
+
+          <!-- Étape 1.3 -->
+          <article class="step-block" id="step-1-3">
+            <div class="step-block__head">
+              <div class="step-block__title-wrap">
+                <span class="step-badge">1.3</span>
+                <h3>Question 1.c — Forme quadratique $q$ associée à $b$</h3>
+              </div>
+              <label class="mastery-check" id="wrap-check-1-3">
+                <input type="checkbox" id="check-1-3" onchange="toggleStep('1-3', this.checked)">
+                <span>Étape maîtrisée</span>
+              </label>
+            </div>
+            <p>Pour obtenir la forme quadratique $q(x)$ associée à une forme bilinéaire symétrique $b$, il suffit de poser $y = x$, c'est-à-dire remplacer chaque $y_i$ par $x_i$ dans $q(x) = b(x, x)$ :</p>
+            <div class="math-block">
+              $$q(x_1, x_2, x_3) = b(x, x) = x_1^2 + 3x_1 x_2 + 3x_2 x_1 - x_2^2 - 3x_3^2 = x_1^2 - x_2^2 - 3x_3^2 + 6x_1 x_2.$$
+            </div>
+            <p>Remarque utile : les deux termes croisés $3x_1 x_2$ et $3x_2 x_1$ fusionnent en $+6x_1 x_2$.</p>
+          </article>
+
+          <!-- Étape 1.4 -->
+          <article class="step-block" id="step-1-4">
+            <div class="step-block__head">
+              <div class="step-block__title-wrap">
+                <span class="step-badge">1.4</span>
+                <h3>Question 2 — Lire une forme bilinéaire à partir de sa matrice $A$</h3>
+              </div>
+              <label class="mastery-check" id="wrap-check-1-4">
+                <input type="checkbox" id="check-1-4" onchange="toggleStep('1-4', this.checked)">
+                <span>Étape maîtrisée</span>
+              </label>
+            </div>
+            <p>On donne $A = \begin{pmatrix} 1 & -3 & 0 \\ 0 & 2 & -1 \\ 5 & 2 & 0 \end{pmatrix}$. La formule matricielle d'une forme bilinéaire est $b_A(x, y) = {}^t X A Y = \sum_{i=1}^3 \sum_{j=1}^3 a_{ij} x_i y_j$.</p>
+            <p>Concrètement : le coefficient à la <strong>ligne $i$</strong> et à la <strong>colonne $j$</strong> multiplie simplement <strong>$x_i y_j$</strong> :</p>
+            <ul>
+              <li><strong>Ligne 1 ($x_1$) :</strong> $1\cdot x_1 y_1 - 3\cdot x_1 y_2 + 0\cdot x_1 y_3$</li>
+              <li><strong>Ligne 2 ($x_2$) :</strong> $0\cdot x_2 y_1 + 2\cdot x_2 y_2 - 1\cdot x_2 y_3$</li>
+              <li><strong>Ligne 3 ($x_3$) :</strong> $5\cdot x_3 y_1 + 2\cdot x_3 y_2 + 0\cdot x_3 y_3$</li>
+            </ul>
+            <div class="math-block">
+              $$b_A(x, y) = x_1 y_1 - 3 x_1 y_2 + 2 x_2 y_2 - x_2 y_3 + 5 x_3 y_1 + 2 x_3 y_2.$$
+            </div>
+            <p><strong>Attention :</strong> ici $A$ n'est pas symétrique (par exemple $a_{12} = -3 \neq a_{21} = 0$), donc les termes $x_1 y_2$ et $x_2 y_1$ n'ont pas le même coefficient !</p>
+          </article>
+
+          <div class="decoder" data-concept="gauss" id="decoder-gauss"></div>
+
+          <!-- Étape 1.5 -->
+          <article class="step-block" id="step-1-5">
+            <div class="step-block__head">
+              <div class="step-block__title-wrap">
+                <span class="step-badge">1.5</span>
+                <h3>Question 3.a — Réduction de Gauss de $g(x,y,z)$ (avec carrés)</h3>
+              </div>
+              <label class="mastery-check" id="wrap-check-1-5">
+                <input type="checkbox" id="check-1-5" onchange="toggleStep('1-5', this.checked)">
+                <span>Étape maîtrisée</span>
+              </label>
+            </div>
+            <p>On veut écrire $g(x, y, z) = x^2 + y^2 - 4xy - 3z^2 + 4xz - 5yz$ comme une somme ou différence de carrés indépendants (méthode de Gauss).</p>
+            <p><strong>Étape A — Éliminer la variable $x$ :</strong> on rassemble tous les termes qui contiennent $x$ (il y a bien un terme carré $x^2$, c'est le <strong>Cas 1</strong>) :</p>
+            <div class="math-block">
+              $$x^2 - 4xy + 4xz = x^2 + 2x(-2y + 2z).$$
+            </div>
+            <p>Pour compléter le carré $(x + \text{reste})^2 = x^2 + 2x(\text{reste}) + (\text{reste})^2$, on prend la moitié du coefficient devant $x$, soit $(-2y + 2z)$, puis on retire son carré :</p>
+            <div class="math-block">
+              $$x^2 - 4xy + 4xz = (x - 2y + 2z)^2 - (-2y + 2z)^2 = (x - 2y + 2z)^2 - (4y^2 - 8yz + 4z^2).$$
+            </div>
+            <p>On réinjecte dans $g$ avec les termes restants ($+y^2 - 3z^2 - 5yz$) :</p>
+            <div class="math-block">
+              $$g(x, y, z) = (x - 2y + 2z)^2 - 4y^2 + 8yz - 4z^2 + y^2 - 3z^2 - 5yz = (x - 2y + 2z)^2 - 3y^2 + 3yz - 7z^2.$$
+            </div>
+
+            <p><strong>Étape B — Éliminer la variable $y$ dans le reste $-3y^2 + 3yz - 7z^2$ :</strong> on met $-3$ en facteur devant les termes contenant $y$ :</p>
+            <div class="math-block">
+              $$-3y^2 + 3yz - 7z^2 = -3\left(y^2 - yz\right) - 7z^2 = -3\left[\left(y - \frac{1}{2}z\right)^2 - \frac{1}{4}z^2\right] - 7z^2 = -3\left(y - \frac{1}{2}z\right)^2 + \frac{3}{4}z^2 - \frac{28}{4}z^2.$$
+            </div>
+            <p>On obtient la décomposition finale en $3$ carrés :</p>
+            <div class="math-block">
+              $$g(x, y, z) = (x - 2y + 2z)^2 - 3\left(y - \frac{1}{2}z\right)^2 - \frac{25}{4}z^2.$$
+            </div>
+            <p><strong>Indépendance, rang et signature :</strong> les trois formes linéaires $\ell_1 = x - 2y + 2z$, $\ell_2 = y - \frac{1}{2}z$ et $\ell_3 = z$ forment un système triangulaire (chaque nouvelle forme introduit une variable absente des suivantes), donc elles sont linéairement indépendantes. Il y a $3$ carrés non nuls : $1$ coefficient positif ($+1$) et $2$ coefficients négatifs ($-3$ et $-\frac{25}{4}$).</p>
+            <div class="inset inset--positive">
+              <strong>Résultat pour $g$ :</strong> $\operatorname{rg}(g) = 3$ (forme non dégénérée) et $\operatorname{signature}(g) = (1, 2)$.
+            </div>
+          </article>
+
+          <!-- Étape 1.6 -->
+          <article class="step-block" id="step-1-6">
+            <div class="step-block__head">
+              <div class="step-block__title-wrap">
+                <span class="step-badge">1.6</span>
+                <h3>Question 3.b — Réduction de Gauss de $h(x,y,z,t)$ (sans aucun carré !)</h3>
+              </div>
+              <label class="mastery-check" id="wrap-check-1-6">
+                <input type="checkbox" id="check-1-6" onchange="toggleStep('1-6', this.checked)">
+                <span>Étape maîtrisée</span>
+              </label>
+            </div>
+            <p>On étudie $h(x, y, z, t) = 2xy + 2zt - 2yz - 2xt$. Ici il n'y a <strong>aucun carré</strong> ($x^2, y^2, z^2, t^2$ sont tous absents) : c'est le <strong>Cas 2</strong> !</p>
+            <p><strong>Étape A — Factoriser deux variables ensemble :</strong> on prend le premier terme croisé $+2xy$ et on regroupe tous les termes qui contiennent $x$ ou $y$ :</p>
+            <div class="math-block">
+              $$h(x, y, z, t) = 2xy - 2xt - 2yz + 2zt = 2(xy - xt - yz + zt) = 2\big[x(y - t) - z(y - t)\big] = 2(x - z)(y - t).$$
+            </div>
+            <p><em>(Même si la factorisation ne tombe pas juste, la formule générale $a x_1 x_2 + x_1 B + x_2 C + D = a(x_1 + \frac{C}{a})(x_2 + \frac{B}{a}) + D - \frac{BC}{a}$ donne toujours ce produit directement.)</em></p>
+
+            <p><strong>Étape B — L'astuce du dédoublement :</strong> on utilise l'identité remarquable :</p>
+            <div class="math-block">
+              $$2uv = \frac{1}{2}(u + v)^2 - \frac{1}{2}(u - v)^2.$$
+            </div>
+            <p>En posant $u = x - z$ et $v = y - t$, on calcule $u + v = x + y - z - t$ et $u - v = x - y - z + t$, d'où :</p>
+            <div class="math-block">
+              $$h(x, y, z, t) = \frac{1}{2}(x + y - z - t)^2 - \frac{1}{2}(x - y - z + t)^2.$$
+            </div>
+            <p><strong>Indépendance, rang et signature :</strong> les deux formes linéaires $x + y - z - t$ et $x - y - z + t$ ne sont pas proportionnelles, donc elles sont indépendantes. Comme on est dans $\mathbb{R}^4$ et qu'il n'y a que $2$ carrés ($+1/2$ et $-1/2$), la forme est dégénérée (son noyau est de dimension $4 - 2 = 2$, défini par $x=z$ et $y=t$).</p>
+            <div class="inset inset--positive">
+              <strong>Résultat pour $h$ :</strong> $\operatorname{rg}(h) = 2$ et $\operatorname{signature}(h) = (1, 1)$.
+            </div>
+          </article>
+        </section>
+
+        <!-- =========================================================
+             SIMULATEUR DE RÉDUCTION DE GAUSS
+        ========================================================== -->
+        <section id="sim-gauss" class="tool-panel" aria-labelledby="sim-gauss-title">
+          <div class="index-header" style="border-top: 0; padding-top: 0;">
+            <span>Outil interactif 1</span>
+            <span>Algorithme de Gauss (3 variables)</span>
+          </div>
+          <h3 id="sim-gauss-title" style="margin-top: var(--space-sm);">Simulateur de réduction de Gauss pas à pas</h3>
+          <p>
+            Testez la forme $g(x,y,z)$ du TD, une forme sans carré, ou entrez vos propres coefficients pour observer chaque complétion de carré (Cas 1) ou dédoublement (Cas 2), ainsi que le rang et la signature.
+          </p>
+
+          <div class="btn-row" role="group" aria-label="Exemples préchargés de formes quadratiques">
+            <button type="button" class="button button--secondary" onclick="loadGaussPreset('td_g')">g(x,y,z) du TD</button>
+            <button type="button" class="button button--secondary" onclick="loadGaussPreset('no_sq')">Sans carrés : 2xy + 2yz + 2zx</button>
+            <button type="button" class="button button--secondary" onclick="loadGaussPreset('euclid')">Produit scalaire : x²+2y²+3z²+2xy+2yz</button>
+            <button type="button" class="button button--secondary" onclick="loadGaussPreset('degen')">Dégénérée : (x-y)² - z²</button>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="g-xx">Coeff de $x^2$</label>
+              <input type="number" id="g-xx" step="any" value="1" oninput="runGaussSimulator()">
+            </div>
+            <div class="field">
+              <label for="g-yy">Coeff de $y^2$</label>
+              <input type="number" id="g-yy" step="any" value="1" oninput="runGaussSimulator()">
+            </div>
+            <div class="field">
+              <label for="g-zz">Coeff de $z^2$</label>
+              <input type="number" id="g-zz" step="any" value="-3" oninput="runGaussSimulator()">
+            </div>
+            <div class="field">
+              <label for="g-xy">Coeff de $xy$</label>
+              <input type="number" id="g-xy" step="any" value="-4" oninput="runGaussSimulator()">
+            </div>
+            <div class="field">
+              <label for="g-xz">Coeff de $xz$</label>
+              <input type="number" id="g-xz" step="any" value="4" oninput="runGaussSimulator()">
+            </div>
+            <div class="field">
+              <label for="g-yz">Coeff de $yz$</label>
+              <input type="number" id="g-yz" step="any" value="-5" oninput="runGaussSimulator()">
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="button" onclick="gaussNextStep()">Étape suivante</button>
+            <button type="button" class="button button--secondary" onclick="gaussShowAll()">Tout afficher</button>
+            <button type="button" class="button button--secondary" onclick="gaussRestartSteps()">Revenir à l'étape 1</button>
+          </div>
+
+          <div id="gauss-output" class="sim-output" aria-live="polite"></div>
+        </section>
+
+        <!-- =========================================================
+             EXERCICE 2
+        ========================================================== -->
+        <section id="ex2">
+          <h2>Exercice 2 — Diagonalisation $3\times 3$, puissances $A^n$ et exponentielle $e^A$</h2>
+
+          <div class="statement-box">
+            <div class="statement-box__header">
+              <span class="status-tag">Énoncé officiel — Exercice 2</span>
+              <span style="font-size: 0.875rem; color: var(--on-surface-variant);">Chapitre : Réduction des endomorphismes</span>
+            </div>
+            <p>Soit $A = \begin{pmatrix} 1 & 0 & -1 \\ 1 & 2 & 1 \\ 2 & 2 & 3 \end{pmatrix}$.</p>
+            <ol>
+              <li>Déterminer le polynôme caractéristique de $A$.</li>
+              <li>Déterminer les valeurs propres de la matrice $A$.</li>
+              <li>Déterminer le sous-espace propre associé à chaque valeur propre.</li>
+              <li>Montrer que la matrice $A$ est diagonalisable.</li>
+              <li>Déterminer une matrice diagonale $D$ et une matrice inversible $P$ telles que $A = P D P^{-1}$.</li>
+              <li>Déterminer $A^n$, $\forall n \in \mathbb{N}$ et $e^A$.</li>
+            </ol>
+          </div>
+
+          <div class="decoder" data-concept="valeurs_propres" id="decoder-valeurs_propres"></div>
+
+          <!-- Étape 2.1 -->
+          <article class="step-block" id="step-2-1">
+            <div class="step-block__head">
+              <div class="step-block__title-wrap">
+                <span class="step-badge">2.1</span>
+                <h3>Questions 1 & 2 — Polynôme caractéristique (sans développement brutal) et valeurs propres</h3>
+              </div>
+              <label class="mastery-check" id="wrap-check-2-1">
+                <input type="checkbox" id="check-2-1" onchange="toggleStep('2-1', this.checked)">
+                <span>Étape maîtrisée</span>
+              </label>
+            </div>
+            <p>On doit calculer $P_A(\lambda) = \det(A - \lambda I_3)$, c'est-à-dire enlever $\lambda$ sur la diagonale principale :</p>
+            <div class="math-block">
+              $$P_A(\lambda) = \begin{vmatrix} 1-\lambda & 0 & -1 \\ 1 & 2-\lambda & 1 \\ 2 & 2 & 3-\lambda \end{vmatrix}.$$
+            </div>
+            <p><strong>Piège à éviter :</strong> développer brutalement ce déterminant donne un polynôme du 3<sup>e</sup> degré $-\lambda^3 + 6\lambda^2 - 11\lambda + 6$ qu'il faut ensuite factoriser à tâtons. <strong>L'astuce d'examen</strong> consiste à faire apparaître un facteur commun grâce aux opérations sur les lignes/colonnes !</p>
+            <p>Regardez la ligne 1 et la ligne 2 : en colonne 3, on a $-1$ et $+1$ qui s'annulent si on les additionne ! Faisons <strong>$L_1 \leftarrow L_1 + L_2$</strong> :</p>
+            <div class="math-block">
+              $$P_A(\lambda) = \begin{vmatrix} (1-\lambda)+1 & 0+(2-\lambda) & -1+1 \\ 1 & 2-\lambda & 1 \\ 2 & 2 & 3-\lambda \end{vmatrix} = \begin{vmatrix} 2-\lambda & 2-\lambda & 0 \\ 1 & 2-\lambda & 1 \\ 2 & 2 & 3-\lambda \end{vmatrix}.$$
+            </div>
+            <p>Miracle : $(2-\lambda)$ apparaît sur toute la première ligne ! On le met en facteur hors du déterminant, puis on fait <strong>$C_2 \leftarrow C_2 - C_1$</strong> pour créer deux zéros sur la première ligne :</p>
+            <div class="math-block">
+              $$P_A(\lambda) = (2-\lambda)\begin{vmatrix} 1 & 1 & 0 \\ 1 & 2-\lambda & 1 \\ 2 & 2 & 3-\lambda \end{vmatrix} = (2-\lambda)\begin{vmatrix} 1 & 0 & 0 \\ 1 & 1-\lambda & 1 \\ 2 & 0 & 3-\lambda \end{vmatrix}.$$
+            </div>
+            <p>On développe selon la première ligne (qui n'a plus qu'un seul $1$ non nul) :</p>
+            <div class="math-block">
+              $$P_A(\lambda) = (2-\lambda) \cdot 1 \cdot \begin{vmatrix} 1-\lambda & 1 \\ 0 & 3-\lambda \end{vmatrix} = (2-\lambda)(1-\lambda)(3-\lambda) = -(\lambda - 1)(\lambda - 2)(\lambda - 3).$$
+            </div>
+            <p><strong>Valeurs propres (Question 2) :</strong> ce sont les solutions de $P_A(\lambda) = 0$, donc :</p>
+            <div class="inset inset--positive">
+              <strong>Spectre de $A$ :</strong> $\operatorname{Sp}(A) = \{1, 2, 3\}$. Les trois valeurs propres sont simples (multiplicité algébrique $1$ chacune).<br>
+              <em>Contrôle express :</em> $\lambda_1 + \lambda_2 + \lambda_3 = 1+2+3 = 6 = \operatorname{tr}(A)$ et $\lambda_1 \lambda_2 \lambda_3 = 1\times 2\times 3 = 6 = \det(A)$. Tout colle !
+            </div>
+          </article>
+
+          <!-- Étape 2.2 -->
+          <article class="step-block" id="step-2-2">
+            <div class="step-block__head">
+              <div class="step-block__title-wrap">
+                <span class="step-badge">2.2</span>
+                <h3>Question 3 — Calcul des sous-espaces propres $E_1$, $E_2$, $E_3$</h3>
+              </div>
+              <label class="mastery-check" id="wrap-check-2-2">
+                <input type="checkbox" id="check-2-2" onchange="toggleStep('2-2', this.checked)">
+                <span>Étape maîtrisée</span>
+              </label>
+            </div>
+            <p>Pour chaque valeur propre $\lambda$, on cherche tous les vecteurs colonnes $X = \begin{pmatrix} x \\ y \\ z \end{pmatrix}$ vérifiant $(A - \lambda I_3)X = 0$.</p>
+
+            <p><strong>1. Sous-espace propre $E_1$ (pour $\lambda_1 = 1$) :</strong></p>
+            <div class="math-block">
+              $$(A - I_3)X = \begin{pmatrix} 0 & 0 & -1 \\ 1 & 1 & 1 \\ 2 & 2 & 2 \end{pmatrix}\begin{pmatrix} x \\ y \\ z \end{pmatrix} = \begin{pmatrix} 0 \\ 0 \\ 0 \end{pmatrix} \iff \begin{cases} -z = 0 \implies z = 0 \\ x + y + z = 0 \implies y = -x \\ 2(x+y+z)=0 \text{ (redondant)} \end{cases}.$$
+            </div>
+            <p>En choisissant $x = 1$, on obtient $y = -1$ et $z = 0$. Donc $E_1 = \operatorname{Vect}(v_1)$ avec $v_1 = \begin{pmatrix} 1 \\ -1 \\ 0 \end{pmatrix}$. <em>Vérif :</em> $A v_1 = \begin{pmatrix} 1 \\ -1 \\ 0 \end{pmatrix} = 1\cdot v_1$.</p>
+
+            <p><strong>2. Sous-espace propre $E_2$ (pour $\lambda_2 = 2$) :</strong></p>
+            <div class="math-block">
+              $$(A - 2I_3)X = \begin{pmatrix} -1 & 0 & -1 \\ 1 & 0 & 1 \\ 2 & 2 & 1 \end{pmatrix}\begin{pmatrix} x \\ y \\ z \end{pmatrix} = \begin{pmatrix} 0 \\ 0 \\ 0 \end{pmatrix} \iff \begin{cases} -x - z = 0 \implies z = -x \\ 2x + 2y + z = 0 \implies x + 2y = 0 \implies x = -2y \end{cases}.$$
+            </div>
+            <p>En choisissant $y = -1$ pour avoir des entiers simples, on a $x = 2$ et $z = -2$. Donc $E_2 = \operatorname{Vect}(v_2)$ avec $v_2 = \begin{pmatrix} 2 \\ -1 \\ -2 \end{pmatrix}$. <em>Vérif :</em> $A v_2 = \begin{pmatrix} 4 \\ -2 \\ -4 \end{pmatrix} = 2\cdot v_2$.</p>
+
+            <p><strong>3. Sous-espace propre $E_3$ (pour $\lambda_3 = 3$) :</strong></p>
+            <div class="math-block">
+              $$(A - 3I_3)X = \begin{pmatrix} -2 & 0 & -1 \\ 1 & -1 & 1 \\ 2 & 2 & 0 \end{pmatrix}\begin{pmatrix} x \\ y \\ z \end{pmatrix} = \begin{pmatrix} 0 \\ 0 \\ 0 \end{pmatrix} \iff \begin{cases} -2x - z = 0 \implies z = -2x \\ 2x + 2y = 0 \implies y = -x \\ x - (-x) - 2x = 0 \text{ (vérifié)} \end{cases}.$$
+            </div>
+            <p>En choisissant $x = 1$, on obtient $y = -1$ et $z = -2$. Donc $E_3 = \operatorname{Vect}(v_3)$ avec $v_3 = \begin{pmatrix} 1 \\ -1 \\ -2 \end{pmatrix}$. <em>Vérif :</em> $A v_3 = \begin{pmatrix} 3 \\ -3 \\ -6 \end{pmatrix} = 3\cdot v_3$.</p>
+          </article>
+
+          <div class="decoder" data-concept="diagonalisation" id="decoder-diagonalisation"></div>
+
+          <!-- Étape 2.3 -->
+          <article class="step-block" id="step-2-3">
+            <div class="step-block__head">
+              <div class="step-block__title-wrap">
+                <span class="step-badge">2.3</span>
+                <h3>Questions 4 & 5 — Justification, matrices $P$ et $D$, et calcul complet de $P^{-1}$</h3>
+              </div>
+              <label class="mastery-check" id="wrap-check-2-3">
+                <input type="checkbox" id="check-2-3" onchange="toggleStep('2-3', this.checked)">
+                <span>Étape maîtrisée</span>
+              </label>
+            </div>
+            <p><strong>Question 4 (Diagonalisabilité) :</strong> $A$ est une matrice carrée d'ordre $3$ qui admet $3$ valeurs propres réelles deux à deux distinctes ($1, 2, 3$). Son polynôme caractéristique est scindé à racines simples (ou encore $\dim E_1 + \dim E_2 + \dim E_3 = 1+1+1 = 3$). Donc <strong>$A$ est diagonalisable</strong>.</p>
+            <p><strong>Question 5 (Matrices $D$ et $P$) :</strong> on place les valeurs propres sur la diagonale de $D$ et les vecteurs propres correspondants en colonnes de $P$, <strong>impérativement dans le même ordre</strong> :</p>
+            <div class="math-block">
+              $$D = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 3 \end{pmatrix}, \qquad P = \begin{pmatrix} 1 & 2 & 1 \\ -1 & -1 & -1 \\ 0 & -2 & -2 \end{pmatrix}.$$
+            </div>
+            <p><em>Note :</em> l'énoncé imprimé comporte une petite faute de frappe ("une matrice digonale A"), il s'agit bien de la matrice diagonale $D$ écrite juste après dans $A = P D P^{-1}$.</p>
+
+            <p><strong>Calcul de $P^{-1}$ par la méthode de Gauss-Jordan :</strong> on écrit $(P \mid I_3)$ et on transforme la partie gauche en $I_3$ par opérations sur les lignes :</p>
+            <div class="math-block">
+              $$\left(\begin{array}{ccc|ccc} 1 & 2 & 1 & 1 & 0 & 0 \\ -1 & -1 & -1 & 0 & 1 & 0 \\ 0 & -2 & -2 & 0 & 0 & 1 \end{array}\right) \xrightarrow{L_2 \leftarrow L_2 + L_1} \left(\begin{array}{ccc|ccc} 1 & 2 & 1 & 1 & 0 & 0 \\ 0 & 1 & 0 & 1 & 1 & 0 \\ 0 & -2 & -2 & 0 & 0 & 1 \end{array}\right)$$
+            </div>
+            <div class="math-block">
+              $$\xrightarrow{\substack{L_1 \leftarrow L_1 - 2L_2 \\ L_3 \leftarrow L_3 + 2L_2}} \left(\begin{array}{ccc|ccc} 1 & 0 & 1 & -1 & -2 & 0 \\ 0 & 1 & 0 & 1 & 1 & 0 \\ 0 & 0 & -2 & 2 & 2 & 1 \end{array}\right) \xrightarrow{L_3 \leftarrow -\frac{1}{2}L_3} \left(\begin{array}{ccc|ccc} 1 & 0 & 1 & -1 & -2 & 0 \\ 0 & 1 & 0 & 1 & 1 & 0 \\ 0 & 0 & 1 & -1 & -1 & -\frac{1}{2} \end{array}\right)$$
+            </div>
+            <div class="math-block">
+              $$\xrightarrow{L_1 \leftarrow L_1 - L_3} \left(\begin{array}{ccc|ccc} 1 & 0 & 0 & 0 & -1 & \frac{1}{2} \\ 0 & 1 & 0 & 1 & 1 & 0 \\ 0 & 0 & 1 & -1 & -1 & -\frac{1}{2} \end{array}\right).$$
+            </div>
+            <p>Donc :</p>
+            <div class="math-block">
+              $$P^{-1} = \begin{pmatrix} 0 & -1 & \frac{1}{2} \\ 1 & 1 & 0 \\ -1 & -1 & -\frac{1}{2} \end{pmatrix}.$$
+            </div>
+            <details class="inline-detail">
+              <summary>Vérification complète $P P^{-1} = I_3$ (indispensable en copie)</summary>
+              <p>On vérifie par produit ligne $\times$ colonne :
+              Ligne 1 : $(1,2,1)\cdot(0,1,-1) = 1$, $(1,2,1)\cdot(-1,1,-1)=0$, $(1,2,1)\cdot(\frac{1}{2},0,-\frac{1}{2})=0$.
+              Ligne 2 : $(-1,-1,-1)\cdot(0,1,-1) = 0$, $(-1,-1,-1)\cdot(-1,1,-1)=1$, $(-1,-1,-1)\cdot(\frac{1}{2},0,-\frac{1}{2})=0$.
+              Ligne 3 : $(0,-2,-2)\cdot(0,1,-1)=0$, $(0,-2,-2)\cdot(-1,1,-1)=0$, $(0,-2,-2)\cdot(\frac{1}{2},0,-\frac{1}{2})=1$.
+              C'est bien $I_3$ !</p>
+            </details>
+          </article>
+
+          <!-- Étape 2.4 -->
+          <article class="step-block" id="step-2-4">
+            <div class="step-block__head">
+              <div class="step-block__title-wrap">
+                <span class="step-badge">2.4</span>
+                <h3>Question 6 (partie 1) — Calcul de $A^n$ pour tout $n \in \mathbb{N}$</h3>
+              </div>
+              <label class="mastery-check" id="wrap-check-2-4">
+                <input type="checkbox" id="check-2-4" onchange="toggleStep('2-4', this.checked)">
+                <span>Étape maîtrisée</span>
+              </label>
+            </div>
+            <p>Comme $A = P D P^{-1}$, les puissances intermédiaires $P^{-1} P = I_3$ s'annulent en chaîne, ce qui donne $A^n = P D^n P^{-1}$. Et la puissance d'une matrice diagonale consiste simplement à élever chaque terme diagonal à la puissance $n$ : $D^n = \operatorname{diag}(1^n, 2^n, 3^n) = \operatorname{diag}(1, 2^n, 3^n)$.</p>
+            <p>Calculons d'abord $P D^n$ (on multiplie la colonne $j$ de $P$ par $\lambda_j^n$) :</p>
+            <div class="math-block">
+              $$P D^n = \begin{pmatrix} 1 & 2 & 1 \\ -1 & -1 & -1 \\ 0 & -2 & -2 \end{pmatrix}\begin{pmatrix} 1 & 0 & 0 \\ 0 & 2^n & 0 \\ 0 & 0 & 3^n \end{pmatrix} = \begin{pmatrix} 1 & 2^{n+1} & 3^n \\ -1 & -2^n & -3^n \\ 0 & -2^{n+1} & -2\cdot 3^n \end{pmatrix}.$$
+            </div>
+            <p>On multiplie ensuite par $P^{-1} = \begin{pmatrix} 0 & -1 & \frac{1}{2} \\ 1 & 1 & 0 \\ -1 & -1 & -\frac{1}{2} \end{pmatrix}$ :</p>
+            <div class="math-block">
+              $$A^n = (P D^n) P^{-1} = \begin{pmatrix} 2^{n+1} - 3^n & -1 + 2^{n+1} - 3^n & \dfrac{1 - 3^n}{2} \\[6pt] -2^n + 3^n & 1 - 2^n + 3^n & \dfrac{-1 + 3^n}{2} \\[6pt] -2^{n+1} + 2\cdot 3^n & -2^{n+1} + 2\cdot 3^n & 3^n \end{pmatrix}.$$
+            </div>
+            <div class="inset inset--positive">
+              <strong>Double test anti-erreur :</strong><br>
+              • Pour $n = 0$ ($2^0=1, 3^0=1$) : on obtient $\begin{pmatrix} 2-1 & -1+2-1 & 0 \\ -1+1 & 1-1+1 & 0 \\ -2+2 & -2+2 & 1 \end{pmatrix} = I_3$.<br>
+              • Pour $n = 1$ ($2^1=2, 3^1=3$) : on obtient $\begin{pmatrix} 4-3 & -1+4-3 & -1 \\ -2+3 & 1-2+3 & 1 \\ -4+6 & -4+6 & 3 \end{pmatrix} = \begin{pmatrix} 1 & 0 & -1 \\ 1 & 2 & 1 \\ 2 & 2 & 3 \end{pmatrix} = A$. Validé !
+            </div>
+          </article>
+
+          <div class="decoder" data-concept="exponentielle" id="decoder-exponentielle"></div>
+
+          <!-- Étape 2.5 -->
+          <article class="step-block" id="step-2-5">
+            <div class="step-block__head">
+              <div class="step-block__title-wrap">
+                <span class="step-badge">2.5</span>
+                <h3>Question 6 (partie 2) — Calcul de l'exponentielle de matrice $e^A$</h3>
+              </div>
+              <label class="mastery-check" id="wrap-check-2-5">
+                <input type="checkbox" id="check-2-5" onchange="toggleStep('2-5', this.checked)">
+                <span>Étape maîtrisée</span>
+              </label>
+            </div>
+            <p>Par définition, l'exponentielle d'une matrice s'écrit par sa série infinie (comme pour les nombres réels) :</p>
+            <div class="math-block">
+              $$e^A = \sum_{n=0}^{+\infty} \frac{A^n}{n!} = \sum_{n=0}^{+\infty} \frac{P D^n P^{-1}}{n!} = P \left(\sum_{n=0}^{+\infty} \frac{D^n}{n!}\right) P^{-1} = P e^D P^{-1}, \qquad \text{avec } e^D = \begin{pmatrix} e^1 & 0 & 0 \\ 0 & e^2 & 0 \\ 0 & 0 & e^3 \end{pmatrix}.$$
+            </div>
+            <p><strong>Le piège classique à éviter :</strong> dans $A^n$, la première valeur propre valait $1^n = 1$, mais dans $e^A$, elle devient $e^1 = e$ (et non $1$) ! En effectuant le produit $P e^D P^{-1}$ exactement comme pour $A^n$ :</p>
+            <div class="math-block">
+              $$e^A = \begin{pmatrix} 2e^2 - e^3 & -e + 2e^2 - e^3 & \dfrac{e - e^3}{2} \\[6pt] -e^2 + e^3 & e - e^2 + e^3 & \dfrac{-e + e^3}{2} \\[6pt] -2e^2 + 2e^3 & -2e^2 + 2e^3 & e^3 \end{pmatrix}.$$
+            </div>
+          </article>
+        </section>
+
+        <!-- =========================================================
+             EXERCICE 3
+        ========================================================== -->
+        <section id="ex3">
+          <h2>Exercice 3 — Système de suites récurrentes couplées</h2>
+
+          <div class="statement-box">
+            <div class="statement-box__header">
+              <span class="status-tag">Énoncé officiel — Exercice 3</span>
+              <span style="font-size: 0.875rem; color: var(--on-surface-variant);">Application des matrices aux systèmes dynamiques discrets</span>
+            </div>
+            <p>Soient trois suites $(u_n)_{n\in\mathbb{N}}$, $(v_n)_{n\in\mathbb{N}}$ et $(w_n)_{n\in\mathbb{N}}$ définies par $u_0 = 1$, $v_0 = 3$, $w_0 = 2$ et :
+              $$\begin{cases} u_{n+1} = u_n - w_n \\ v_{n+1} = u_n + 2v_n + w_n \\ w_{n+1} = 2u_n + 2v_n + 3w_n \end{cases}$$
+            </p>
+            <ol style="margin-bottom: 0;">
+              <li>Calculer $u_3$, $v_3$ et $w_4$.</li>
+              <li>On considère $\forall n \in \mathbb{N}$ le vecteur colonne $X_n = \begin{pmatrix} u_n \\ v_n \\ w_n \end{pmatrix}$. Montrer qu'il existe une matrice carrée $A$ d'ordre $3$ telle que $X_{n+1} = A X_n$, $\forall n \in \mathbb{N}$.</li>
+              <li>Déduisez-en l'égalité $X_n = A^n X_0$, $\forall n \in \mathbb{N}$.</li>
+              <li>Diagonaliser la matrice $A$ et calculer $A^n$.</li>
+              <li>Déduisez-en une formule donnant la valeur de $u_n$, $v_n$ et $w_n$ en fonction de $n$, $\forall n \in \mathbb{N}$, puis calculer $u_{10}$, $v_{10}$ et $w_{10}$.</li>
+            </ol>
+          </div>
+
+          <div class="decoder" data-concept="suites" id="decoder-suites"></div>
+
+          <!-- Étape 3.1 -->
+          <article class="step-block" id="step-3-1">
+            <div class="step-block__head">
+              <div class="step-block__title-wrap">
+                <span class="step-badge">3.1</span>
+                <h3>Question 1 — Calcul direct de $u_3$, $v_3$ et $w_4$</h3>
+              </div>
+              <label class="mastery-check" id="wrap-check-3-1">
+                <input type="checkbox" id="check-3-1" onchange="toggleStep('3-1', this.checked)">
+                <span>Étape maîtrisée</span>
+              </label>
+            </div>
+            <p>Pour obtenir le rang $n+1$, on doit connaître <em>toutes</em> les valeurs au rang $n$. Calculons donc ligne par ligne de $n=0$ jusqu'à $n=4$ :</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Rang $n$</th>
+                    <th class="num">$u_n = u_{n-1} - w_{n-1}$</th>
+                    <th class="num">$v_n = u_{n-1} + 2v_{n-1} + w_{n-1}$</th>
+                    <th class="num">$w_n = 2u_{n-1} + 2v_{n-1} + 3w_{n-1}$</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>$n = 0$</strong> (donné)</td>
+                    <td class="num"><strong>1</strong></td>
+                    <td class="num"><strong>3</strong></td>
+                    <td class="num"><strong>2</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>$n = 1$</strong></td>
+                    <td class="num">$1 - 2 = \mathbf{-1}$</td>
+                    <td class="num">$1 + 6 + 2 = \mathbf{9}$</td>
+                    <td class="num">$2 + 6 + 6 = \mathbf{14}$</td>
+                  </tr>
+                  <tr>
+                    <td><strong>$n = 2$</strong></td>
+                    <td class="num">$-1 - 14 = \mathbf{-15}$</td>
+                    <td class="num">$-1 + 18 + 14 = \mathbf{31}$</td>
+                    <td class="num">$-2 + 18 + 42 = \mathbf{58}$</td>
+                  </tr>
+                  <tr>
+                    <td><strong>$n = 3$</strong></td>
+                    <td class="num">$-15 - 58 = \mathbf{-73}$</td>
+                    <td class="num">$-15 + 62 + 58 = \mathbf{105}$</td>
+                    <td class="num">$-30 + 62 + 174 = \mathbf{206}$</td>
+                  </tr>
+                  <tr>
+                    <td><strong>$n = 4$</strong></td>
+                    <td class="num">$-73 - 206 = -279$</td>
+                    <td class="num">$-73 + 210 + 206 = 343$</td>
+                    <td class="num">$-146 + 210 + 618 = \mathbf{682}$</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="inset inset--positive">
+              <strong>Réponse Question 1 :</strong> $u_3 = -73$, $v_3 = 105$ et $w_4 = 682$.
+            </div>
+          </article>
+
+          <!-- Étape 3.2 -->
+          <article class="step-block" id="step-3-2">
+            <div class="step-block__head">
+              <div class="step-block__title-wrap">
+                <span class="step-badge">3.2</span>
+                <h3>Questions 2, 3 & 4 — Écriture matricielle $X_{n+1} = A X_n$ et récurrence</h3>
+              </div>
+              <label class="mastery-check" id="wrap-check-3-2">
+                <input type="checkbox" id="check-3-2" onchange="toggleStep('3-2', this.checked)">
+                <span>Étape maîtrisée</span>
+              </label>
+            </div>
+            <p><strong>Question 2 :</strong> on lit simplement les coefficients devant $u_n, v_n, w_n$ dans chaque équation pour former les 3 lignes de la matrice $A$ :</p>
+            <div class="math-block">
+              $$X_{n+1} = \begin{pmatrix} u_{n+1} \\ v_{n+1} \\ w_{n+1} \end{pmatrix} = \begin{pmatrix} 1\cdot u_n + 0\cdot v_n - 1\cdot w_n \\ 1\cdot u_n + 2\cdot v_n + 1\cdot w_n \\ 2\cdot u_n + 2\cdot v_n + 3\cdot w_n \end{pmatrix} = \underbrace{\begin{pmatrix} 1 & 0 & -1 \\ 1 & 2 & 1 \\ 2 & 2 & 3 \end{pmatrix}}_{A} \begin{pmatrix} u_n \\ v_n \\ w_n \end{pmatrix} = A X_n.$$
+            </div>
+            <p>Bonne nouvelle : c'est <strong>exactement la même matrice $A$</strong> que celle étudiée à l'Exercice 2 !</p>
+
+            <p><strong>Question 3 (Démonstration par récurrence de $X_n = A^n X_0$) :</strong></p>
+            <ul>
+              <li><em>Initialisation ($n = 0$) :</em> $A^0 X_0 = I_3 X_0 = X_0$. La propriété est vraie au rang $0$.</li>
+              <li><em>Hérédité :</em> supposons $X_n = A^n X_0$ pour un entier $n \ge 0$. Alors, d'après la question 2 :
+                $X_{n+1} = A X_n = A (A^n X_0) = A^{n+1} X_0$.</li>
+              <li><em>Conclusion :</em> pour tout $n \in \mathbb{N}$, on a bien $X_n = A^n X_0$.</li>
+            </ul>
+            <p><strong>Question 4 :</strong> par la méthode de l'Exercice 2, $A = P D P^{-1}$ donc $A^n = P D^n P^{-1}$ (voir l'expression complète à l'étape 2.4).</p>
+          </article>
+
+          <!-- Étape 3.3 -->
+          <article class="step-block" id="step-3-3">
+            <div class="step-block__head">
+              <div class="step-block__title-wrap">
+                <span class="step-badge">3.3</span>
+                <h3>Question 5 — Formules explicites de $u_n, v_n, w_n$ et calcul à $n = 10$</h3>
+              </div>
+              <label class="mastery-check" id="wrap-check-3-3">
+                <input type="checkbox" id="check-3-3" onchange="toggleStep('3-3', this.checked)">
+                <span>Étape maîtrisée</span>
+              </label>
+            </div>
+            <p>On calcule $X_n = A^n X_0$ avec $X_0 = \begin{pmatrix} 1 \\ 3 \\ 2 \end{pmatrix}$. L'astuce la plus propre pour éviter les erreurs de calcul consiste à calculer d'abord $C = P^{-1} X_0$ :</p>
+            <div class="math-block">
+              $$C = P^{-1} X_0 = \begin{pmatrix} 0 & -1 & \frac{1}{2} \\ 1 & 1 & 0 \\ -1 & -1 & -\frac{1}{2} \end{pmatrix}\begin{pmatrix} 1 \\ 3 \\ 2 \end{pmatrix} = \begin{pmatrix} 0 - 3 + 1 \\ 1 + 3 + 0 \\ -1 - 3 - 1 \end{pmatrix} = \begin{pmatrix} -2 \\ 4 \\ -5 \end{pmatrix}.$$
+            </div>
+            <p>Cela signifie que $X_0 = -2 v_1 + 4 v_2 - 5 v_3$. Comme chaque vecteur propre $v_i$ est simplement multiplié par $\lambda_i^n$ après $n$ étapes :</p>
+            <div class="math-block">
+              $$X_n = P D^n C = -2 \cdot 1^n \begin{pmatrix} 1 \\ -1 \\ 0 \end{pmatrix} + 4 \cdot 2^n \begin{pmatrix} 2 \\ -1 \\ -2 \end{pmatrix} - 5 \cdot 3^n \begin{pmatrix} 1 \\ -1 \\ -2 \end{pmatrix}.$$
+            </div>
+            <p>On lit directement les trois suites en fonction de $n$ ($\forall n \in \mathbb{N}$) :</p>
+            <div class="math-block">
+              $$\begin{cases} u_n = -2 + 8\cdot 2^n - 5\cdot 3^n = -2 + 2^{n+3} - 5\cdot 3^n \\ v_n = 2 - 4\cdot 2^n + 5\cdot 3^n = 2 - 2^{n+2} + 5\cdot 3^n \\ w_n = -8\cdot 2^n + 10\cdot 3^n = -2^{n+3} + 10\cdot 3^n \end{cases}$$
+            </div>
+            <p><strong>Vérification rapide avec la Question 1 ($n=3$ et $n=4$) :</strong></p>
+            <ul>
+              <li>$u_3 = -2 + 64 - 5(27) = 62 - 135 = -73$ (identique !).</li>
+              <li>$v_3 = 2 - 32 + 135 = 105$ (identique !).</li>
+              <li>$w_4 = -128 + 10(81) = -128 + 810 = 682$ (identique !).</li>
+            </ul>
+            <p><strong>Calcul final au rang $n = 10$ :</strong> on a $2^{10} = 1\,024$ (donc $2^{12} = 4\,096$ et $2^{13} = 8\,192$) et $3^{10} = 59\,049$ (donc $5\cdot 3^{10} = 295\,245$ et $10\cdot 3^{10} = 590\,490$) :</p>
+            <div class="inset inset--positive">
+              <strong>Valeurs exactes au rang $n = 10$ :</strong><br>
+              • $u_{10} = -2 + 8\,192 - 295\,245 = \mathbf{-287\,055}$<br>
+              • $v_{10} = 2 - 4\,096 + 295\,245 = \mathbf{291\,151}$<br>
+              • $w_{10} = -8\,192 + 590\,490 = \mathbf{582\,298}$
+            </div>
+          </article>
+        </section>
+
+        <!-- =========================================================
+             SIMULATEUR DE SYSTÈME DYNAMIQUE DISCRET
+        ========================================================== -->
+        <section id="sim-suites" class="tool-panel" aria-labelledby="sim-suites-title">
+          <div class="index-header" style="border-top: 0; padding-top: 0;">
+            <span>Outil interactif 2</span>
+            <span>Système $X_{n+1} = A X_n$</span>
+          </div>
+          <h3 id="sim-suites-title" style="margin-top: var(--space-sm);">Simulateur de trajectoires des suites $(u_n, v_n, w_n)$</h3>
+          <p>
+            Modifiez l'état initial $(u_0, v_0, w_0)$ ou chargez un mode propre pur pour visualiser comment la valeur propre dominante $\lambda_3 = 3$ finit par piloter tout le système lorsque $n$ augmente.
+          </p>
+
+          <div class="btn-row" role="group" aria-label="Scénarios initiaux">
+            <button type="button" class="button button--secondary" onclick="loadSuitePreset('td')">TD Ex. 3 : (1, 3, 2)</button>
+            <button type="button" class="button button--secondary" onclick="loadSuitePreset('v1')">Mode propre λ=1 : (1, -1, 0)</button>
+            <button type="button" class="button button--secondary" onclick="loadSuitePreset('v2')">Mode propre λ=2 : (2, -1, -2)</button>
+            <button type="button" class="button button--secondary" onclick="loadSuitePreset('v3')">Mode propre λ=3 : (1, -1, -2)</button>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="s-u0">Condition initiale $u_0$</label>
+              <input type="number" id="s-u0" step="1" value="1" oninput="updateSuiteSimulation()">
+            </div>
+            <div class="field">
+              <label for="s-v0">Condition initiale $v_0$</label>
+              <input type="number" id="s-v0" step="1" value="3" oninput="updateSuiteSimulation()">
+            </div>
+            <div class="field">
+              <label for="s-w0">Condition initiale $w_0$</label>
+              <input type="number" id="s-w0" step="1" value="2" oninput="updateSuiteSimulation()">
+            </div>
+            <div class="field">
+              <label for="s-nmax-slider">Nombre de pas $N_{\max}$ (curseur)</label>
+              <input type="range" id="s-nmax-slider" min="4" max="12" value="10" oninput="syncNMaxFromSlider(this.value)">
+            </div>
+            <div class="field">
+              <label for="s-nmax-input">Nombre de pas $N_{\max}$ (valeur)</label>
+              <input type="number" id="s-nmax-input" min="4" max="12" value="10" oninput="syncNMaxFromInput(this.value)">
+            </div>
+            <div class="field">
+              <label for="s-scale">Échelle du graphique</label>
+              <select id="s-scale" onchange="updateSuiteSimulation()">
+                <option value="linear">Linéaire (valeurs exactes)</option>
+                <option value="symlog">Logarithmique signée (voir les petits rangs)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="suite-modal-summary" class="inset inset--white" style="margin-top: var(--space-md);"></div>
+
+          <div class="chart-box">
+            <canvas id="suitesChart" aria-label="Graphique d'évolution des suites u_n, v_n et w_n"></canvas>
+          </div>
+
+          <div class="table-wrap">
+            <table id="suites-table">
+              <thead>
+                <tr>
+                  <th>Rang $n$</th>
+                  <th class="num">$u_n$</th>
+                  <th class="num">$v_n$</th>
+                  <th class="num">$w_n$</th>
+                </tr>
+              </thead>
+              <tbody id="suites-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             QUIZ D'ENTRAÎNEMENT
+        ========================================================== -->
+        <section id="quiz">
+          <h2>Quiz d'entraînement — Vérifiez les pièges classiques</h2>
+          <p>
+            Répondez aux 8 questions ci-dessous pour tester votre compréhension avant un contrôle. Chaque réponse déclenche une correction détaillée.
+          </p>
+          <div id="quiz-score-banner" class="inset">
+            <strong>Votre score actuel :</strong> <span id="quiz-score-text">0 / 8 questions validées</span>
+          </div>
+          <div id="quiz-container"></div>
+        </section>
+
+        <!-- =========================================================
+             BOÎTE À OUTILS DES RÉFLEXES D'EXAMEN
+        ========================================================== -->
+        <section id="reflexes">
+          <h2>Boîte à outils — Les 8 réflexes d'examen indispensables</h2>
+          <p>
+            En algèbre linéaire, 90 % des points perdus viennent d'étourderies de calcul faciles à attraper en 30 secondes. Prenez l'habitude de cocher mentalement ces contrôles sur votre copie.
+          </p>
+
+          <div class="reflex-item">
+            <div class="reflex-item__head">
+              <span class="step-badge">01</span>
+              <strong>La somme des valeurs propres égale la trace ($\operatorname{tr} A = \sum \lambda_i$)</strong>
+            </div>
+            <p style="margin: 0;">Dans l'Exercice 2, $\operatorname{tr}(A) = 1+2+3 = 6$ et $1+2+3 = 6$. Si votre polynôme caractéristique ne donne pas la même somme, vous avez fait une erreur de signe dans le déterminant.</p>
+          </div>
+
+          <div class="reflex-item">
+            <div class="reflex-item__head">
+              <span class="step-badge">02</span>
+              <strong>Le produit des valeurs propres égale le déterminant ($\det A = \prod \lambda_i$)</strong>
+            </div>
+            <p style="margin: 0;">Si $\det(A) = 0$, alors $0$ est obligatoirement valeur propre ! Ici $\det(A) = 6 = 1 \times 2 \times 3$.</p>
+          </div>
+
+          <div class="reflex-item">
+            <div class="reflex-item__head">
+              <span class="step-badge">03</span>
+              <strong>Vérifier chaque vecteur propre par $A v_i = \lambda_i v_i$</strong>
+            </div>
+            <p style="margin: 0;">Cela prend 5 secondes et garantit que tout le reste ($P$, $P^{-1}$, $A^n$) part sur des bases saines.</p>
+          </div>
+
+          <div class="reflex-item">
+            <div class="reflex-item__head">
+              <span class="step-badge">04</span>
+              <strong>Respecter le même ordre des colonnes entre $P$ et $D$</strong>
+            </div>
+            <p style="margin: 0;">Si la colonne 2 de $P$ appartient à $E_2$, le coefficient $(2,2)$ de $D$ doit être $\lambda = 2$. Inverser deux colonnes de $P$ sans inverser $D$ casse l'égalité $A = PDP^{-1}$.</p>
+          </div>
+
+          <div class="reflex-item">
+            <div class="reflex-item__head">
+              <span class="step-badge">05</span>
+              <strong>Vérifier $P P^{-1} = I_3$ avant de calculer $A^n$</strong>
+            </div>
+            <p style="margin: 0;">Une erreur d'un signe moins dans Gauss-Jordan fausse toute la matrice $A^n$ et toutes les formules de l'Exercice 3.</p>
+          </div>
+
+          <div class="reflex-item">
+            <div class="reflex-item__head">
+              <span class="step-badge">06</span>
+              <strong>Tester sa formule de $A^n$ en $n = 0$ (doit donner $I_3$) et en $n = 1$ (doit donner $A$)</strong>
+            </div>
+            <p style="margin: 0;">Ce double test détecte quasiment 100 % des fautes de calcul matriciel.</p>
+          </div>
+
+          <div class="reflex-item">
+            <div class="reflex-item__head">
+              <span class="step-badge">07</span>
+              <strong>Dans $e^A$, ne pas oublier que $e^1 = e$ (et pas $1$)</strong>
+            </div>
+            <p style="margin: 0;">Comme $1^n = 1$ disparaît visuellement dans $A^n$, on oublie souvent de le remplacer par $e$ lorsqu'on passe à $e^A = P e^D P^{-1}$.</p>
+          </div>
+
+          <div class="reflex-item">
+            <div class="reflex-item__head">
+              <span class="step-badge">08</span>
+              <strong>En réduction de Gauss, toujours vérifier l'indépendance des formes linéaires</strong>
+            </div>
+            <p style="margin: 0;">On ne lit le rang et la signature sur les signes des coefficients qu'après s'être assuré que les formes linéaires dans les carrés sont linéairement indépendantes (système triangulaire ou non proportionnalité).</p>
+          </div>
+        </section>
+      </main>
+
+      <!-- RIGHT RAIL (TABLE DES MATIÈRES + PROGRESSION) -->
+      <aside class="toc-rail" aria-label="Sommaire et progression">
+        <div class="toc-rail__title">Navigation du TD</div>
+        <ul class="toc-list">
+          <li><a href="#ex1"><span class="step-badge">01</span> Ex. 1 — Formes & Gauss</a></li>
+          <li><a href="#sim-gauss"><span class="step-badge">S1</span> Simulateur Gauss</a></li>
+          <li><a href="#ex2"><span class="step-badge">02</span> Ex. 2 — Diagonalisation</a></li>
+          <li><a href="#ex3"><span class="step-badge">03</span> Ex. 3 — Suites couplées</a></li>
+          <li><a href="#sim-suites"><span class="step-badge">S2</span> Simulateur Suites</a></li>
+          <li><a href="#quiz"><span class="step-badge">04</span> Quiz d'entraînement</a></li>
+          <li><a href="#reflexes"><span class="step-badge">05</span> Réflexes d'examen</a></li>
+        </ul>
+
+        <div class="toc-rail__title">Votre progression</div>
+        <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="14" aria-valuenow="0" id="rail-progressbar">
+          <div class="progress-bar__fill" id="rail-progress-fill"></div>
+        </div>
+        <p id="rail-progress-text" style="font-size: 0.875rem; margin-bottom: var(--space-md);">0 / 14 étapes validées</p>
+
+        <div class="toc-rail__title">Formules clés du TD</div>
+        <div class="summary-list" style="font-size: 0.875rem;">
+          <div class="summary-row">
+            <span class="summary-row__key">Changement base</span>
+            <span class="summary-row__val">${}^t P M_0 P$</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-row__key">Dédoublement</span>
+            <span class="summary-row__val">$2uv = \frac{(u+v)^2-(u-v)^2}{2}$</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-row__key">Puissance $A^n$</span>
+            <span class="summary-row__val">$P D^n P^{-1}$</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-row__key">Suites</span>
+            <span class="summary-row__val">$X_n = A^n X_0$</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    /* ================================================================
+       DONNÉES PÉDAGOGIQUES (4 NIVEAUX × 6 CONCEPTS) + QUIZ
+       Utilisation systématique de backticks (`...`) pour les apostrophes.
+    ================================================================ */
+    const STEP_IDS = [
+      `1-1`, `1-2`, `1-3`, `1-4`, `1-5`, `1-6`,
+      `2-1`, `2-2`, `2-3`, `2-4`, `2-5`,
+      `3-1`, `3-2`, `3-3`
+    ];
+
+    const LEVEL_LABELS = {
+      enfant: `1. Enfant de 10 ans`,
+      debutant: `2. Étudiant débutant`,
+      examen: `3. Examen L2`,
+      ingenieur: `4. Ingénieur EEA`
+    };
+
+    const CONCEPTS = {
+      bilineaire: {
+        title: `Décodeur — Forme bilinéaire et matrice dans une base`,
+        levels: {
+          enfant: `<p><strong>Imaginez une machine à deux entrées :</strong> vous mettez deux flèches $x$ et $y$ dans la machine, et elle vous rend une seule note chiffrée (par exemple à quel point deux personnes sont d'accord). « Bilinéaire » veut dire que si vous doublez la taille d'une des deux flèches, la note est simplement doublée — jamais de surprise ni de terme fixe ajouté.</p><p>Et la <strong>matrice</strong> dans une base, c'est juste le grand tableau des scores entre les flèches de référence $e_1, e_2, e_3$ !</p>`,
+          debutant: `<p>Une application $b : E \\times E \\to \\mathbb{R}$ est <strong>bilinéaire</strong> si elle est linéaire par rapport à sa première variable $x$ (quand $y$ est figé) et linéaire par rapport à sa seconde variable $y$ (quand $x$ est figé).</p><p>La matrice $M_{\\mathcal{B}}$ range les nombres $m_{ij} = b(e_i, e_j)$ en ligne $i$ et colonne $j$. Changer de base revient à utiliser $M_{\\mathcal{B}} = {}^t P M_0 P$, et non $P^{-1} M_0 P$ comme pour un endomorphisme !</p>`,
+          examen: `<p>Pour prouver la bilinéarité en L2 : vérifiez $b(x + \\alpha x', y) = b(x,y) + \\alpha b(x',y)$ puis $b(x, y + \\beta y') = b(x,y) + \\beta b(x,y')$ (ou montrez la symétrie $b(y,x)=b(x,y)$ après la linéarité à gauche, ce qui implique la linéarité à droite).</p><p>Pour $M_{\\mathcal{B}}$, calculez directement les $b(e_i, e_j)$ et contrôlez rapidement par le produit $ {}^t P M_0 P$ si le temps le permet. Rappel : $b$ symétrique $\\iff {}^t M = M$.</p>`,
+          ingenieur: `<p>En génie électrique et automatique, une forme bilinéaire symétrique modélise le couplage énergétique entre deux états (par exemple l'énergie mutuelle $M i_1 i_2$ entre deux bobines) ou la puissance moyenne $\\langle u, i\\rangle = \\frac{1}{T}\\int_0^T u(t)i(t)\\,dt$.</p><p>Le changement de base congruente $ {}^t P M P$ permet de passer des grandeurs mesurées aux bornes vers des grandeurs modales découplées.</p>`
+        }
+      },
+      gauss: {
+        title: `Décodeur — Forme quadratique, méthode de Gauss et signature`,
+        levels: {
+          enfant: `<p>Une <strong>forme quadratique</strong>, c'est quand on met les deux mêmes flèches dans la machine ($x$ et encore $x$). On obtient une formule avec des carrés ($x^2, y^2$) et des produits mélangés ($xy$). Le problème, c'est que ces mélanges embrouillent tout !</p><p>La <strong>méthode de Gauss</strong> est un rangement malin : on regroupe les termes pour n'avoir plus que des carrés bien séparés, comme des boîtes indépendantes. La <strong>signature</strong> compte simplement combien de boîtes ont un signe $+$ et combien ont un signe $-$.</p>`,
+          debutant: `<p>À toute forme bilinéaire symétrique $b$ correspond la forme quadratique $q(x) = b(x,x)$, qui est un polynôme homogène de degré $2$.</p><p>La réduction de Gauss consiste à écrire $q(x) = \\sum_{k=1}^r a_k \\ell_k(x)^2$ avec des formes linéaires $\\ell_k$ indépendantes. Deux cas existent : s'il reste un carré ($a x_1^2$), on complète le carré (Cas 1) ; s'il n'y a aucun carré, on factorise un produit $x_1 x_2$ et on le dédouble avec $2uv = \\frac{1}{2}(u+v)^2 - \\frac{1}{2}(u-v)^2$ (Cas 2).</p>`,
+          examen: `<p><strong>Théorème d'inertie de Sylvester :</strong> même si la décomposition de Gauss n'est pas unique, le nombre $s$ de coefficients $>0$ et le nombre $t$ de coefficients $<0$ sont des invariants : le couple $(s, t)$ est la <strong>signature</strong>, et $r = s + t$ est le <strong>rang</strong>.</p><p>Sur un espace de dimension $n$, $q$ est non dégénérée $\\iff r = n$, et c'est un produit scalaire (définie positive) $\\iff (s, t) = (n, 0)$.</p>`,
+          ingenieur: `<p>En automatique (critère de stabilité de Lyapunov) et en électrotechnique, l'énergie stockée $W(i, u)$ ou une fonction d'énergie $V(x) = {}^t x Q x$ doit être <strong>définie positive</strong>, soit de signature $(n, 0)$.</p><p>La signature $(1, 2)$ de $g(x,y,z)$ indique une fonction en « point selle » (qui croît dans une direction et décroît dans deux autres), impropre à définir une norme euclidienne.</p>`
+        }
+      },
+      valeurs_propres: {
+        title: `Décodeur — Valeurs propres, vecteurs propres et polynôme caractéristique`,
+        levels: {
+          enfant: `<p>Une matrice $A$ déforme et fait tourner toutes les flèches de l'espace. Mais certaines flèches spéciales sont têtues : quand la matrice agit sur elles, <strong>elles ne tournent pas</strong>, elles gardent exactement la même direction ! Elles sont juste étirées ou rétrécies.</p><p>Ces flèches spéciales sont les <strong>vecteurs propres</strong>, et le nombre qui dit par combien on les étire est la <strong>valeur propre</strong>.</p>`,
+          debutant: `<p>Un scalaire $\\lambda$ est une <strong>valeur propre</strong> de $A$ s'il existe un vecteur non nul $v \\neq 0$ tel que $Av = \\lambda v$, c'est-à-dire $(A - \\lambda I)v = 0$.</p><p>Pour trouver ces valeurs $\\lambda$, on résout l'équation du polynôme caractéristique $P_A(\\lambda) = \\det(A - \\lambda I) = 0$. Puis, pour chaque $\\lambda$ trouvé, on résout le système linéaire $(A - \\lambda I)X = 0$ pour trouver les vecteurs propres correspondants.</p>`,
+          examen: `<p>Ne développez jamais $\\det(A - \\lambda I_3)$ brutalement par Sarrus ! Cherchez d'abord une combinaison simple de lignes ou colonnes ($L_1 \\leftarrow L_1 + L_2$, $C_2 \\leftarrow C_2 - C_1$) qui factorise immédiatement un terme $(\\lambda_0 - \\lambda)$.</p><p>Vérifiez toujours $\\sum \\lambda_i = \\operatorname{tr}(A)$ et $\\prod \\lambda_i = \\det(A)$, et vérifiez $1 \\le \\dim E_\\lambda \\le m(\\lambda)$.</p>`,
+          ingenieur: `<p>En électronique et en asservissement ($\\dot{X} = AX$), les valeurs propres de la matrice d'état $A$ sont les <strong>pôles du système</strong> : elles dictent les constantes de temps $\\tau_i = -1/\\lambda_i$ (régime apériodique si réelles négatives, oscillations si complexes, instabilité si positives).</p><p>Les vecteurs propres représentent les <strong>modes propres</strong> découplés du circuit ou du système mécanique.</p>`
+        }
+      },
+      diagonalisation: {
+        title: `Décodeur — Diagonalisation (A = P D P⁻¹) et calcul de Aⁿ`,
+        levels: {
+          enfant: `<p>Multiplier une matrice compliquée $10$ fois de suite ($A^{10}$) est un cauchemar. L'astuce géniale de la diagonalisation, c'est de chausser des « lunettes spéciales » (la matrice de passage $P$) pour regarder $A$ dans l'axe de ses flèches propres.</p><p>Dans ces lunettes, $A$ devient une matrice <strong>diagonale</strong> $D$ toute simple où il suffit d'élever chaque nombre tout seul à la puissance $10$, puis on enlève les lunettes ($P^{-1}$) !</p>`,
+          debutant: `<p>Une matrice $A$ d'ordre $n$ est <strong>diagonalisable</strong> s'il existe une base de $\\mathbb{R}^n$ formée uniquement de vecteurs propres de $A$. En rangeant ces vecteurs en colonnes dans $P$, on a $A = P D P^{-1}$ où $D$ est diagonale.</p><p>Quand une matrice $3\\times 3$ a $3$ valeurs propres distinctes, elle est automatiquement diagonalisable ! Pour calculer $A^n$, on écrit $A^n = P D^n P^{-1}$, car les $(P^{-1} P)$ au milieu s'éliminent.</p>`,
+          examen: `<p>Critère fondamental : $A$ est diagonalisable sur $\\mathbb{R}$ $\\iff$ $P_A(\\lambda)$ est scindé sur $\\mathbb{R}$ et pour chaque valeur propre, $\\dim E_{\\lambda_i} = m(\\lambda_i)$ (ou $\\sum \\dim E_{\\lambda_i} = n$).</p><p>Méthode sûre pour $P^{-1}$ : pivot de Gauss-Jordan sur $(P \\mid I_3)$ suivi du contrôle obligatoire $PP^{-1} = I_3$, puis test de $A^n$ aux rangs $n=0$ et $n=1$.</p>`,
+          ingenieur: `<p>La diagonalisation transforme un système couplé de $n$ équations en $n$ équations scalaires indépendantes via le changement de variable $Y = P^{-1} X$.</p><p>C'est le principe même du découplage modal utilisé en commande multivariable, en analyse vibratoire et dans les filtres numériques IIR/FIR.</p>`
+        }
+      },
+      exponentielle: {
+        title: `Décodeur — L'exponentielle de matrice eᴬ`,
+        levels: {
+          enfant: `<p>Pour un nombre ordinaire $a$, $e^a$ est la somme infinie $1 + a + \\frac{a^2}{2!} + \\frac{a^3}{3!} + \\dots$. On peut faire pareil avec une matrice carrée $A$ !</p><p>Mais si $A$ est diagonalisable, on n'a pas besoin de calculer des millions de puissances : on remplace simplement chaque valeur propre $\\lambda$ sur la diagonale par $e^\\lambda$, et on remet les lunettes $P$ et $P^{-1}$.</p>`,
+          debutant: `<p>Par définition, $e^A = \\sum_{n=0}^{+\\infty} \\frac{A^n}{n!}$. Comme $A^n = P D^n P^{-1}$, on peut factoriser $P$ à gauche et $P^{-1}$ à droite pour obtenir $e^A = P e^D P^{-1}$.</p><p>Sur la diagonale de $e^D$, on trouve $(e^{\\lambda_1}, e^{\\lambda_2}, e^{\\lambda_3})$. Attention : pour $\\lambda_1 = 1$, $e^1 = e \\approx 2{,}718$ (et non $1$) !</p>`,
+          examen: `<p>Lorsque $A = P \\operatorname{diag}(\\lambda_1, \\lambda_2, \\lambda_3) P^{-1}$, la formule $e^A = P \\operatorname{diag}(e^{\\lambda_1}, e^{\\lambda_2}, e^{\\lambda_3}) P^{-1}$ est immédiate et exacte.</p><p><em>Vérification rapide :</em> les colonnes de $e^A$ s'obtiennent directement à partir de l'expression de $A^n$ en remplaçant $1^n$ par $e^1$, $2^n$ par $e^2$ et $3^n$ par $e^3$ (attention à bien repérer où se cachait $1^n$ devant le $-1$ ou $+1$ constant !).</p>`,
+          ingenieur: `<p>La matrice $e^{At}$ est la <strong>matrice de transition d'état</strong> en automatique continue : l'unique solution du système différentiel $\\dot{X}(t) = A X(t)$ partant de $X(0)$ est $X(t) = e^{At} X(0)$.</p><p>Pour un système échantillonné à la période $T_e$, la matrice de transition discrète est exactement $A_d = e^{A T_e}$.</p>`
+        }
+      },
+      suites: {
+        title: `Décodeur — Systèmes dynamiques discrets Xₙ₊₁ = A Xₙ`,
+        levels: {
+          enfant: `<p>Dans l'Exercice 3, trois suites $(u_n, v_n, w_n)$ s'influencent à chaque tour : la nouvelle valeur de $u$ dépend de $u$ et $w$, celle de $v$ dépend de $u, v, w$, etc. Pour connaître le tour $10$ à la main, il faudrait faire $30$ gros calculs d'affilée !</p><p>En regroupant $(u_n, v_n, w_n)$ en une seule pile $X_n$, chaque tour revient à multiplier par la même matrice $A$. Grâce à $A^n$, on saute directement au tour $10$ (ou $1000$) en une formule !</p>`,
+          debutant: `<p>Un système de suites couplées linéaires s'écrit $X_{n+1} = A X_n$. Une récurrence immédiate prouve que $X_n = A^n X_0$.</p><p>Pour calculer rapidement $X_n$, deux chemins mènent au même résultat : soit multiplier la matrice $A^n$ trouvée à l'Exercice 2 par $X_0$, soit calculer $C = P^{-1} X_0 = (c_1, c_2, c_3)^T$ puis écrire $X_n = c_1 \\lambda_1^n v_1 + c_2 \\lambda_2^n v_2 + c_3 \\lambda_3^n v_3$.</p>`,
+          examen: `<p>Méthode la plus rapide et la plus sûre en examen : calculez $C = P^{-1} X_0$ (un simple vecteur de $3$ nombres), écrivez $X_n = c_1 \\lambda_1^n v_1 + c_2 \\lambda_2^n v_2 + c_3 \\lambda_3^n v_3$, puis testez impérativement votre formule explicite sur $n=0$, $n=1$ et $n=3$ calculés à la question 1 !</p>`,
+          ingenieur: `<p>C'est le modèle standard des <strong>systèmes dynamiques discrets</strong>, des chaînes de Markov et des filtres numériques récursifs. Le comportement à long terme ($n \\to \\infty$) est dicté par le rayon spectral $\\rho(A) = \\max_i |\\lambda_i|$.</p><p>Ici $\\lambda_3 = 3 > 1$, donc le système est divergent (croissance exponentielle en $3^n$) : dès $n=10$, le mode $\\lambda_3=3$ écrase les modes $\\lambda_1=1$ et $\\lambda_2=2$.</p>`
+        }
+      }
+    };
+
+    const QUIZ_DATA = [
+      {
+        q: `1. L'application f(x, y) = x₁y₁ + 3x₁y₂ + 5 est-elle une forme bilinéaire sur ℝ² ?`,
+        options: [
+          `Oui, car elle ne contient aucun carré x₁² ou y₁².`,
+          `Non, car la constante +5 fait que f(0, y) = 5 ≠ 0 (pas linéaire).`,
+          `Oui, à condition de travailler dans une base orthogonale.`
+        ],
+        correct: 1,
+        explain: `Une forme bilinéaire vérifie toujours b(0, y) = 0. Dès qu'une constante non nulle (+5) est ajoutée, f(2x, y) ≠ 2f(x, y).`
+      },
+      {
+        q: `2. Si A est la matrice d'une forme bilinéaire b dans la base canonique et P la matrice de passage vers une nouvelle base B, quelle est la matrice M_B de b dans B ?`,
+        options: [
+          `M_B = P⁻¹ A P`,
+          `M_B = ᵗP A P`,
+          `M_B = P A ᵗP`
+        ],
+        correct: 1,
+        explain: `Attention au piège classique ! P⁻¹ A P est valable pour un endomorphisme. Pour une forme bilinéaire (ou quadratique), on a toujours M_B = ᵗP A P.`
+      },
+      {
+        q: `3. Dans la méthode de Gauss appliquée à h(x,y,z,t) = 2xy + 2zt - 2yz - 2xt (sans aucun carré), quel est le rang de h ?`,
+        options: [
+          `Rang 4, car il y a 4 variables.`,
+          `Rang 3, car on trouve 3 carrés.`,
+          `Rang 2, car h se factorise en 2(x-z)(y-t), soit 2 carrés indépendants.`
+        ],
+        correct: 2,
+        explain: `h = 2(x-z)(y-t) = ½(x+y-z-t)² - ½(x-y-z+t)². Il n'y a que 2 carrés indépendants, donc rg(h) = 2 et signature (1, 1).`
+      },
+      {
+        q: `4. Pourquoi l'opération L₁ ← L₁ + L₂ était-elle si astucieuse pour calculer P_A(λ) dans l'Exercice 2 ?`,
+        options: [
+          `Parce qu'elle crée un facteur commun (2 - λ) sur toute la ligne 1, évitant une équation de degré 3 brute.`,
+          `Parce qu'elle inverse le signe du déterminant pour le rendre positif.`,
+          `Parce qu'elle permet de rendre la matrice A symétrique.`
+        ],
+        correct: 0,
+        explain: `Additionner deux lignes (L₁ ← L₁ + L₂) ne change pas la valeur du déterminant et fait apparaître (2 - λ, 2 - λ, 0) sur la première ligne.`
+      },
+      {
+        q: `5. Si la matrice A d'ordre 3 a pour valeurs propres 1, 2 et 3, combien valent sa trace et son déterminant ?`,
+        options: [
+          `tr(A) = 6 et det(A) = 5`,
+          `tr(A) = 6 et det(A) = 6`,
+          `tr(A) = 3 et det(A) = 6`
+        ],
+        correct: 1,
+        explain: `La trace vaut la somme des valeurs propres (1+2+3 = 6) et le déterminant vaut leur produit (1×2×3 = 6).`
+      },
+      {
+        q: `6. Que se passe-t-il si on échange les colonnes 1 et 2 de P sans échanger les valeurs propres 1 et 2 sur la diagonale de D ?`,
+        options: [
+          `Rien, le produit P D P⁻¹ reste identique.`,
+          `L'égalité A = P D P⁻¹ devient fausse : chaque colonne de P doit correspondre à sa valeur propre dans D.`,
+          `On obtient simplement -A au lieu de A.`
+        ],
+        correct: 1,
+        explain: `La j-ième colonne de P doit impérativement être un vecteur propre associé au j-ième coefficient diagonal de D.`
+      },
+      {
+        q: `7. Dans le calcul de eᴬ = P eᴰ P⁻¹ de l'Exercice 2, quel coefficient remplace le 1ⁿ = 1 présent dans Aⁿ ?`,
+        options: [
+          `Toujours 1, car e⁰ = 1.`,
+          `e¹ = e (environ 2,718).`,
+          `0, car la dérivée de 1 est nulle.`
+        ],
+        correct: 1,
+        explain: `Dans Aⁿ, le coefficient diagonal 1ⁿ vaut 1. Dans eᴬ, il vaut e¹ = e ! C'est l'un des pièges les plus fréquents en examen.`
+      },
+      {
+        q: `8. Dans l'Exercice 3, pourquoi n'est-on pas obligé de calculer tout le produit matriciel A¹⁰ X₀ pour trouver u₁₀, v₁₀, w₁₀ ?`,
+        options: [
+          `Parce que Xₙ = P Dⁿ (P⁻¹ X₀) permet de décomposer X₀ une fois pour toutes en combinaison des 3 vecteurs propres.`,
+          `Parce que u₁₀ = u₀¹⁰, v₁₀ = v₀¹⁰ et w₁₀ = w₀¹⁰.`,
+          `Parce que la suite est périodique de période 3.`
+        ],
+        correct: 0,
+        explain: `En calculant C = P⁻¹ X₀ = (-2, 4, -5)ᵀ, on obtient directement Xₙ = -2·1ⁿ v₁ + 4·2ⁿ v₂ - 5·3ⁿ v₃.`
+      }
+    ];
+
+    /* ================================================================
+       ÉTAT PERSISTANT (SYNCHRONISÉ AVEC window.notebookAppApi)
+    ================================================================ */
+    const DEFAULT_STATE = {
+      globalLevel: `debutant`,
+      conceptLevels: {
+        bilineaire: `debutant`,
+        gauss: `debutant`,
+        valeurs_propres: `debutant`,
+        diagonalisation: `debutant`,
+        exponentielle: `debutant`,
+        suites: `debutant`
+      },
+      completedSteps: {},
+      quizAnswers: {},
+      gaussInputs: { xx: 1, yy: 1, zz: -3, xy: -4, xz: 4, yz: -5 },
+      gaussVisibleSteps: 99,
+      suiteInputs: { u0: 1, v0: 3, w0: 2, nmax: 10, scale: `linear` }
+    };
+
+    let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let suitesChartInstance = null;
+    let isInitializing = true;
+
+    async function saveAppState() {
+      if (isInitializing) return;
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (e) {
+          // Ignore silently in offline preview
+        }
+      }
+    }
+
+    function renderAllMath(targetEl) {
+      if (typeof renderMathInElement === `function`) {
+        try {
+          renderMathInElement(targetEl || document.body, {
+            delimiters: [
+              { left: `$$`, right: `$$`, display: true },
+              { left: `$`, right: `$`, display: false },
+              { left: `\\(`, right: `\\)`, display: false },
+              { left: `\\[`, right: `\\]`, display: true }
+            ],
+            throwOnError: false
+          });
+        } catch (e) {
+          // Safe fallback
+        }
+      }
+    }
+
+    /* ================================================================
+       DÉCODEURS PÉDAGOGIQUES 4 NIVEAUX
+    ================================================================ */
+    function renderConceptDecoder(conceptKey) {
+      const container = document.getElementById(`decoder-${conceptKey}`);
+      const data = CONCEPTS[conceptKey];
+      if (!container || !data) return;
+
+      const activeLvl = appState.conceptLevels[conceptKey] || `debutant`;
+      const keys = Object.keys(LEVEL_LABELS);
+
+      const tabsHtml = keys.map(function (lvlKey) {
+        const selected = lvlKey === activeLvl ? `true` : `false`;
+        return `<button type="button" class="decoder__btn" role="tab" aria-selected="${selected}" onclick="setConceptLevel('${conceptKey}', '${lvlKey}')">${LEVEL_LABELS[lvlKey]}</button>`;
+      }).join(``);
+
+      container.innerHTML = `
+        <div class="decoder__bar">
+          <span class="decoder__bar-title">${data.title}</span>
+          <span class="status-tag">${LEVEL_LABELS[activeLvl]}</span>
+        </div>
+        <div class="decoder__tabs" role="tablist" aria-label="Niveaux d'explication">${tabsHtml}</div>
+        <div class="decoder__body">${data.levels[activeLvl]}</div>
+      `;
+      renderAllMath(container);
+    }
+
+    function setConceptLevel(conceptKey, lvlKey) {
+      appState.conceptLevels[conceptKey] = lvlKey;
+      renderConceptDecoder(conceptKey);
+      saveAppState();
+    }
+
+    function setGlobalLevel(lvlKey) {
+      appState.globalLevel = lvlKey;
+      Object.keys(CONCEPTS).forEach(function (k) {
+        appState.conceptLevels[k] = lvlKey;
+        renderConceptDecoder(k);
+      });
+      updateGlobalLevelButtons();
+      const msg = document.getElementById(`global-status-msg`);
+      if (msg) {
+        msg.className = `inline-msg`;
+        msg.textContent = `Tous les décodeurs sont maintenant réglés sur : ${LEVEL_LABELS[lvlKey]}.`;
+      }
+      saveAppState();
+    }
+
+    function updateGlobalLevelButtons() {
+      const map = {
+        enfant: `global-lvl-1`,
+        debutant: `global-lvl-2`,
+        examen: `global-lvl-3`,
+        ingenieur: `global-lvl-4`
+      };
+      Object.keys(map).forEach(function (k) {
+        const btn = document.getElementById(map[k]);
+        if (btn) {
+          if (k === appState.globalLevel) {
+            btn.classList.add(`is-active`);
+          } else {
+            btn.classList.remove(`is-active`);
+          }
+        }
+      });
+    }
+
+    /* ================================================================
+       SUIVI DES ÉTAPES & PROGRESSION
+    ================================================================ */
+    function toggleStep(stepId, checked) {
+      appState.completedSteps[stepId] = Boolean(checked);
+      updateProgressUI();
+      saveAppState();
+    }
+
+    function updateProgressUI() {
+      let doneCount = 0;
+      STEP_IDS.forEach(function (id) {
+        const cb = document.getElementById(`check-${id}`);
+        const wrap = document.getElementById(`wrap-check-${id}`);
+        const isDone = Boolean(appState.completedSteps[id]);
+        if (isDone) doneCount++;
+        if (cb) cb.checked = isDone;
+        if (wrap) {
+          if (isDone) wrap.classList.add(`is-done`);
+          else wrap.classList.remove(`is-done`);
+        }
+      });
+
+      const total = STEP_IDS.length;
+      const heroVal = document.getElementById(`hero-progress-val`);
+      if (heroVal) heroVal.textContent = `${doneCount} / ${total}`;
+
+      const railText = document.getElementById(`rail-progress-text`);
+      if (railText) railText.textContent = `${doneCount} / ${total} étapes validées`;
+
+      const railBar = document.getElementById(`rail-progressbar`);
+      if (railBar) {
+        railBar.setAttribute(`aria-valuemax`, String(total));
+        railBar.setAttribute(`aria-valuenow`, String(doneCount));
+      }
+      const railFill = document.getElementById(`rail-progress-fill`);
+      if (railFill) {
+        const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+        railFill.style.width = `${pct}%`;
+      }
+    }
+
+    /* ================================================================
+       SIMULATEUR 1 : RÉDUCTION DE GAUSS (3 VARIABLES)
+    ================================================================ */
+    function fmtNum(val) {
+      const rounded = Math.round(val * 10000) / 10000;
+      if (Math.abs(rounded) < 1e-9) return `0`;
+      // Try clean fraction if denominator <= 12
+      for (let d = 1; d <= 12; d++) {
+        const n = Math.round(rounded * d);
+        if (Math.abs(n / d - rounded) < 1e-6) {
+          if (d === 1) return `${n}`;
+          return `${n}/${d}`;
+        }
+      }
+      return String(rounded);
+    }
+
+    function fmtCoefLin(c, varName, isFirst) {
+      if (Math.abs(c) < 1e-9) return ``;
+      const sign = c < 0 ? `-` : `+`;
+      const absC = Math.abs(c);
+      const absStr = Math.abs(absC - 1) < 1e-9 ? `` : fmtNum(absC);
+      if (isFirst) {
+        return c < 0 ? `-${absStr}${varName}` : `${absStr}${varName}`;
+      }
+      return ` ${sign} ${absStr}${varName}`;
+    }
+
+    function buildLinearForm(cx, cy, cz) {
+      let s = ``;
+      const parts = [
+        { c: cx, v: `x` },
+        { c: cy, v: `y` },
+        { c: cz, v: `z` }
+      ];
+      parts.forEach(function (p) {
+        if (Math.abs(p.c) > 1e-9) {
+          s += fmtCoefLin(p.c, p.v, s === ``);
+        }
+      });
+      return s === `` ? `0` : s;
+    }
+
+    function formatQuadExpr(xx, yy, zz, xy, xz, yz) {
+      const terms = [
+        { c: xx, v: `x²` },
+        { c: yy, v: `y²` },
+        { c: zz, v: `z²` },
+        { c: xy, v: `xy` },
+        { c: xz, v: `xz` },
+        { c: yz, v: `yz` }
+      ];
+      let s = ``;
+      terms.forEach(function (t) {
+        if (Math.abs(t.c) > 1e-9) {
+          s += fmtCoefLin(t.c, t.v, s === ``);
+        }
+      });
+      return s === `` ? `0` : s;
+    }
+
+    function computeGaussSteps(xx, yy, zz, xy, xz, yz) {
+      const steps = [];
+      const squares = [];
+      let rem = { xx: xx, yy: yy, zz: zz, xy: xy, xz: xz, yz: yz };
+
+      steps.push({
+        title: `Expression de départ`,
+        text: `q(x, y, z) = ${formatQuadExpr(xx, yy, zz, xy, xz, yz)}`
+      });
+
+      // Helper: eliminate a single variable with a square term
+      function eliminateSquare(varIdx) {
+        // varIdx: 0=x, 1=y, 2=z
+        if (varIdx === 0) {
+          const a = rem.xx;
+          const b = rem.xy;
+          const c = rem.xz;
+          const cy = b / (2 * a);
+          const cz = c / (2 * a);
+          const lin = buildLinearForm(1, cy, cz);
+          squares.push({ coeff: a, form: lin });
+
+          rem.yy = rem.yy - a * cy * cy;
+          rem.zz = rem.zz - a * cz * cz;
+          rem.yz = rem.yz - 2 * a * cy * cz;
+          rem.xx = 0; rem.xy = 0; rem.xz = 0;
+
+          steps.push({
+            title: `Cas 1 — Complétion du carré en x (coefficient ${fmtNum(a)})`,
+            text: `On regroupe les termes en x : ${fmtNum(a)}(${lin})². Le reste ne dépend plus que de (y, z) : ${formatQuadExpr(0, rem.yy, rem.zz, 0, 0, rem.yz)}.`
+          });
+        } else if (varIdx === 1) {
+          const a = rem.yy;
+          const b = rem.xy;
+          const c = rem.yz;
+          const cx = b / (2 * a);
+          const cz = c / (2 * a);
+          const lin = buildLinearForm(cx, 1, cz);
+          squares.push({ coeff: a, form: lin });
+
+          rem.xx = rem.xx - a * cx * cx;
+          rem.zz = rem.zz - a * cz * cz;
+          rem.xz = rem.xz - 2 * a * cx * cz;
+          rem.yy = 0; rem.xy = 0; rem.yz = 0;
+
+          steps.push({
+            title: `Cas 1 — Complétion du carré en y (coefficient ${fmtNum(a)})`,
+            text: `On isole y : ${fmtNum(a)}(${lin})². Nouveau reste : ${formatQuadExpr(rem.xx, 0, rem.zz, 0, rem.xz, 0)}.`
+          });
+        } else {
+          const a = rem.zz;
+          const b = rem.xz;
+          const c = rem.yz;
+          const cx = b / (2 * a);
+          const cy = c / (2 * a);
+          const lin = buildLinearForm(cx, cy, 1);
+          squares.push({ coeff: a, form: lin });
+
+          rem.xx = rem.xx - a * cx * cx;
+          rem.yy = rem.yy - a * cy * cy;
+          rem.xy = rem.xy - 2 * a * cx * cy;
+          rem.zz = 0; rem.xz = 0; rem.yz = 0;
+
+          steps.push({
+            title: `Cas 1 — Complétion du carré en z (coefficient ${fmtNum(a)})`,
+            text: `On isole z : ${fmtNum(a)}(${lin})². Nouveau reste : ${formatQuadExpr(rem.xx, rem.yy, 0, rem.xy, 0, 0)}.`
+          });
+        }
+      }
+
+      // Loop until rem is 0
+      for (let iter = 0; iter < 3; iter++) {
+        if (Math.abs(rem.xx) > 1e-9) {
+          eliminateSquare(0);
+        } else if (Math.abs(rem.yy) > 1e-9) {
+          eliminateSquare(1);
+        } else if (Math.abs(rem.zz) > 1e-9) {
+          eliminateSquare(2);
+        } else if (Math.abs(rem.xy) > 1e-9) {
+          // Cas 2 sur (x, y)
+          const a = rem.xy;
+          const B = rem.xz;
+          const C = rem.yz;
+          // a*x*y + B*x*z + C*y*z = a*(x + C/a * z)(y + B/a * z) - (B*C/a)*z^2
+          const uStr = buildLinearForm(1, 0, C / a);
+          const vStr = buildLinearForm(0, 1, B / a);
+          const plusStr = buildLinearForm(1, 1, (B + C) / a);
+          const minusStr = buildLinearForm(1, -1, (C - B) / a);
+          squares.push({ coeff: a / 4, form: plusStr });
+          squares.push({ coeff: -a / 4, form: minusStr });
+
+          rem.zz = rem.zz - (B * C) / a;
+          rem.xy = 0; rem.xz = 0; rem.yz = 0;
+
+          steps.push({
+            title: `Cas 2 — Aucun carré disponible, dédoublement de ${fmtNum(a)}xy`,
+            text: `Factorisation : ${fmtNum(a)}(${uStr})(${vStr}), puis identité 4uv = (u+v)² - (u-v)² : +(${fmtNum(a / 4)})(${plusStr})² + (${fmtNum(-a / 4)})(${minusStr})². Reste en z² : ${formatQuadExpr(0, 0, rem.zz, 0, 0, 0)}.`
+          });
+        } else if (Math.abs(rem.xz) > 1e-9) {
+          const a = rem.xz;
+          const plusStr = buildLinearForm(1, 0, 1);
+          const minusStr = buildLinearForm(1, 0, -1);
+          squares.push({ coeff: a / 4, form: plusStr });
+          squares.push({ coeff: -a / 4, form: minusStr });
+          rem.xz = 0;
+          steps.push({
+            title: `Cas 2 — Dédoublement de ${fmtNum(a)}xz`,
+            text: `On écrit ${fmtNum(a)}xz = (${fmtNum(a / 4)})(x+z)² - (${fmtNum(a / 4)})(x-z)².`
+          });
+        } else if (Math.abs(rem.yz) > 1e-9) {
+          const a = rem.yz;
+          const plusStr = buildLinearForm(0, 1, 1);
+          const minusStr = buildLinearForm(0, 1, -1);
+          squares.push({ coeff: a / 4, form: plusStr });
+          squares.push({ coeff: -a / 4, form: minusStr });
+          rem.yz = 0;
+          steps.push({
+            title: `Cas 2 — Dédoublement de ${fmtNum(a)}yz`,
+            text: `On écrit ${fmtNum(a)}yz = (${fmtNum(a / 4)})(y+z)² - (${fmtNum(a / 4)})(y-z)².`
+          });
+        } else {
+          break;
+        }
+      }
+
+      const posCount = squares.filter(function (s) { return s.coeff > 1e-9; }).length;
+      const negCount = squares.filter(function (s) { return s.coeff < -1e-9; }).length;
+      const rank = posCount + negCount;
+
+      let finalExpr = ``;
+      squares.forEach(function (sq, idx) {
+        const c = sq.coeff;
+        const sign = c < 0 ? `-` : `+`;
+        const absC = Math.abs(c);
+        const absStr = Math.abs(absC - 1) < 1e-9 ? `` : fmtNum(absC);
+        const term = `${absStr}(${sq.form})²`;
+        if (idx === 0) {
+          finalExpr += (c < 0 ? `-${term}` : term);
+        } else {
+          finalExpr += ` ${sign} ${term}`;
+        }
+      });
+      if (finalExpr === ``) finalExpr = `0`;
+
+      steps.push({
+        title: `Forme réduite finale & Signature de Sylvester`,
+        text: `q(x, y, z) = ${finalExpr}`
+      });
+
+      let nature = `Forme mixte (indéfinie)`;
+      if (rank === 0) nature = `Forme identiquement nulle`;
+      else if (posCount === 3 && negCount === 0) nature = `Définie positive (c'est un produit scalaire !)`;
+      else if (negCount === 0) nature = `Positive mais dégénérée (non définie)`;
+      else if (negCount === 3 && posCount === 0) nature = `Définie négative`;
+      else if (posCount === 0) nature = `Négative mais dégénérée (non définie)`;
+
+      return { steps: steps, rank: rank, pos: posCount, neg: negCount, nature: nature, finalExpr: finalExpr };
+    }
+
+    function loadGaussPreset(name) {
+      const presets = {
+        td_g: { xx: 1, yy: 1, zz: -3, xy: -4, xz: 4, yz: -5 },
+        no_sq: { xx: 0, yy: 0, zz: 0, xy: 2, xz: 2, yz: 2 },
+        euclid: { xx: 1, yy: 2, zz: 3, xy: 2, xz: 0, yz: 2 },
+        degen: { xx: 1, yy: 1, zz: -1, xy: -2, xz: 0, yz: 0 }
+      };
+      const p = presets[name];
+      if (!p) return;
+      const ids = [`xx`, `yy`, `zz`, `xy`, `xz`, `yz`];
+      ids.forEach(function (k) {
+        const el = document.getElementById(`g-${k}`);
+        if (el) el.value = p[k];
+      });
+      appState.gaussVisibleSteps = 99;
+      runGaussSimulator();
+    }
+
+    function gaussNextStep() {
+      const res = getCurrentGaussResult();
+      if (appState.gaussVisibleSteps >= res.steps.length) {
+        appState.gaussVisibleSteps = 1;
+      } else {
+        appState.gaussVisibleSteps++;
+      }
+      renderGaussOutput(res);
+      saveAppState();
+    }
+
+    function gaussShowAll() {
+      appState.gaussVisibleSteps = 99;
+      runGaussSimulator();
+    }
+
+    function gaussRestartSteps() {
+      appState.gaussVisibleSteps = 1;
+      runGaussSimulator();
+    }
+
+    function getCurrentGaussResult() {
+      function numVal(id) {
+        const el = document.getElementById(id);
+        const v = el ? parseFloat(el.value) : 0;
+        return Number.isFinite(v) ? v : 0;
+      }
+      const xx = numVal(`g-xx`);
+      const yy = numVal(`g-yy`);
+      const zz = numVal(`g-zz`);
+      const xy = numVal(`g-xy`);
+      const xz = numVal(`g-xz`);
+      const yz = numVal(`g-yz`);
+      appState.gaussInputs = { xx: xx, yy: yy, zz: zz, xy: xy, xz: xz, yz: yz };
+      return computeGaussSteps(xx, yy, zz, xy, xz, yz);
+    }
+
+    function renderGaussOutput(res) {
+      const out = document.getElementById(`gauss-output`);
+      if (!out) return;
+      const limit = Math.min(appState.gaussVisibleSteps, res.steps.length);
+      const shownSteps = res.steps.slice(0, limit);
+
+      const stepsHtml = shownSteps.map(function (st, idx) {
+        return `
+          <div class="sim-step">
+            <div style="display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-xs);">
+              <span class="step-badge">${idx + 1}</span>
+              <strong>${st.title}</strong>
+            </div>
+            <p style="margin: 0; font-family: var(--font-body);">${st.text}</p>
+          </div>
+        `;
+      }).join(``);
+
+      const doneAll = limit >= res.steps.length;
+      const summaryHtml = doneAll ? `
+        <div class="inset inset--positive" style="margin-top: var(--space-md); margin-bottom: 0;">
+          <strong>Diagnostic complet (${limit}/${res.steps.length} étapes) :</strong><br>
+          • <strong>Rang :</strong> ${res.rank} / 3<br>
+          • <strong>Signature :</strong> (${res.pos}, ${res.neg})<br>
+          • <strong>Nature :</strong> ${res.nature}
+        </div>
+      ` : `
+        <p style="margin-top: var(--space-md); margin-bottom: 0; color: var(--on-surface-variant);">
+          Affichage de ${limit} sur ${res.steps.length} étapes. Cliquez sur <strong>Étape suivante</strong> pour dévoiler la suite.
+        </p>
+      `;
+
+      out.innerHTML = stepsHtml + summaryHtml;
+    }
+
+    function runGaussSimulator() {
+      const res = getCurrentGaussResult();
+      renderGaussOutput(res);
+      saveAppState();
+    }
+
+    /* ================================================================
+       SIMULATEUR 2 : SYSTÈME DYNAMIQUE DISCRET + CHART.JS
+    ================================================================ */
+    function loadSuitePreset(preset) {
+      const map = {
+        td: { u0: 1, v0: 3, w0: 2 },
+        v1: { u0: 1, v0: -1, w0: 0 },
+        v2: { u0: 2, v0: -1, w0: -2 },
+        v3: { u0: 1, v0: -1, w0: -2 }
+      };
+      const p = map[preset];
+      if (!p) return;
+      const eu = document.getElementById(`s-u0`);
+      const ev = document.getElementById(`s-v0`);
+      const ew = document.getElementById(`s-w0`);
+      if (eu) eu.value = p.u0;
+      if (ev) ev.value = p.v0;
+      if (ew) ew.value = p.w0;
+      updateSuiteSimulation();
+    }
+
+    function syncNMaxFromSlider(val) {
+      const input = document.getElementById(`s-nmax-input`);
+      if (input) input.value = val;
+      updateSuiteSimulation();
+    }
+
+    function syncNMaxFromInput(val) {
+      let n = parseInt(val, 10);
+      if (!Number.isFinite(n)) n = 10;
+      if (n < 4) n = 4;
+      if (n > 12) n = 12;
+      const slider = document.getElementById(`s-nmax-slider`);
+      if (slider) slider.value = String(n);
+      updateSuiteSimulation();
+    }
+
+    function updateSuiteSimulation() {
+      function intVal(id, fallback) {
+        const el = document.getElementById(id);
+        const v = el ? parseFloat(el.value) : fallback;
+        return Number.isFinite(v) ? v : fallback;
+      }
+      const u0 = intVal(`s-u0`, 1);
+      const v0 = intVal(`s-v0`, 3);
+      const w0 = intVal(`s-w0`, 2);
+      let nmax = Math.round(intVal(`s-nmax-input`, 10));
+      if (nmax < 4) nmax = 4;
+      if (nmax > 12) nmax = 12;
+
+      const scaleEl = document.getElementById(`s-scale`);
+      const scaleMode = scaleEl ? scaleEl.value : `linear`;
+
+      appState.suiteInputs = { u0: u0, v0: v0, w0: w0, nmax: nmax, scale: scaleMode };
+
+      // P⁻¹ * X0
+      const c1 = -v0 + 0.5 * w0;
+      const c2 = u0 + v0;
+      const c3 = -u0 - v0 - 0.5 * w0;
+
+      const summaryEl = document.getElementById(`suite-modal-summary`);
+      if (summaryEl) {
+        summaryEl.innerHTML = `
+          <strong>Décomposition modale de votre état initial X₀ = (${fmtNum(u0)}, ${fmtNum(v0)}, ${fmtNum(w0)})ᵀ :</strong><br>
+          P⁻¹ X₀ = (c₁, c₂, c₃)ᵀ = (<strong>${fmtNum(c1)}</strong>, <strong>${fmtNum(c2)}</strong>, <strong>${fmtNum(c3)}</strong>)ᵀ.<br>
+          Formule directe : Xₙ = (${fmtNum(c1)})·1ⁿ v₁ + (${fmtNum(c2)})·2ⁿ v₂ + (${fmtNum(c3)})·3ⁿ v₃.
+        `;
+      }
+
+      const labels = [];
+      const uArr = [];
+      const vArr = [];
+      const wArr = [];
+      let rowsHtml = ``;
+
+      let u = u0;
+      let v = v0;
+      let w = w0;
+      for (let n = 0; n <= nmax; n++) {
+        labels.push(`n=${n}`);
+        uArr.push(u);
+        vArr.push(v);
+        wArr.push(w);
+
+        const highlight = (n === 3 || n === 4 || n === 10) ? ` style="background: var(--primary-container); font-weight: 700;"` : ``;
+        rowsHtml += `
+          <tr${highlight}>
+            <td><strong>${n}</strong></td>
+            <td class="num">${u.toLocaleString(`fr-FR`)}</td>
+            <td class="num">${v.toLocaleString(`fr-FR`)}</td>
+            <td class="num">${w.toLocaleString(`fr-FR`)}</td>
+          </tr>
+        `;
+        const nextU = u - w;
+        const nextV = u + 2 * v + w;
+        const nextW = 2 * u + 2 * v + 3 * w;
+        u = nextU;
+        v = nextV;
+        w = nextW;
+      }
+
+      const tbody = document.getElementById(`suites-tbody`);
+      if (tbody) tbody.innerHTML = rowsHtml;
+
+      renderSuitesChart(labels, uArr, vArr, wArr, scaleMode);
+      saveAppState();
+    }
+
+    function symlogTransform(val) {
+      if (val === 0) return 0;
+      const sign = val < 0 ? -1 : 1;
+      return sign * Math.log10(1 + Math.abs(val));
+    }
+
+    function renderSuitesChart(labels, uArr, vArr, wArr, scaleMode) {
+      const canvas = document.getElementById(`suitesChart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      const styles = getComputedStyle(document.documentElement);
+      const col1 = styles.getPropertyValue(`--data-1`).trim();
+      const col2 = styles.getPropertyValue(`--data-2`).trim();
+      const col3 = styles.getPropertyValue(`--data-3`).trim();
+      const colGrid = styles.getPropertyValue(`--outline-variant`).trim();
+      const colInk = styles.getPropertyValue(`--on-surface`).trim();
+
+      const isLog = scaleMode === `symlog`;
+      const dataU = isLog ? uArr.map(symlogTransform) : uArr;
+      const dataV = isLog ? vArr.map(symlogTransform) : vArr;
+      const dataW = isLog ? wArr.map(symlogTransform) : wArr;
+
+      if (suitesChartInstance) {
+        suitesChartInstance.destroy();
+      }
+
+      suitesChartInstance = new Chart(canvas.getContext(`2d`), {
+        type: `line`,
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: `uₙ`,
+              data: dataU,
+              borderColor: col1,
+              backgroundColor: col1,
+              borderWidth: 3,
+              pointRadius: 4,
+              tension: 0
+            },
+            {
+              label: `vₙ`,
+              data: dataV,
+              borderColor: col2,
+              backgroundColor: col2,
+              borderWidth: 3,
+              pointRadius: 4,
+              tension: 0
+            },
+            {
+              label: `wₙ`,
+              data: dataW,
+              borderColor: col3,
+              backgroundColor: col3,
+              borderWidth: 3,
+              pointRadius: 4,
+              tension: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 180 },
+          plugins: {
+            legend: {
+              position: `top`,
+              align: `start`,
+              labels: { color: colInk, font: { weight: `700` } }
+            },
+            tooltip: {
+              callbacks: {
+                label: function (ctx) {
+                  const idx = ctx.dataIndex;
+                  const rawArr = ctx.datasetIndex === 0 ? uArr : (ctx.datasetIndex === 1 ? vArr : wArr);
+                  return `${ctx.dataset.label} = ${rawArr[idx].toLocaleString(`fr-FR`)}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: colInk }
+            },
+            y: {
+              grid: { color: colGrid },
+              ticks: {
+                color: colInk,
+                callback: function (value) {
+                  if (!isLog) return Number(value).toLocaleString(`fr-FR`);
+                  const sign = value < 0 ? `-` : ``;
+                  const mag = Math.round(Math.pow(10, Math.abs(value)) - 1);
+                  return `${sign}${mag.toLocaleString(`fr-FR`)}`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    /* ================================================================
+       QUIZ INTERACTIF
+    ================================================================ */
+    function renderQuiz() {
+      const container = document.getElementById(`quiz-container`);
+      if (!container) return;
+
+      let correctCount = 0;
+      const html = QUIZ_DATA.map(function (item, qIdx) {
+        const chosen = appState.quizAnswers[qIdx];
+        const hasAnswered = typeof chosen === `number`;
+        if (hasAnswered && chosen === item.correct) correctCount++;
+
+        const optionsHtml = item.options.map(function (optText, oIdx) {
+          let cls = `quiz-opt`;
+          if (hasAnswered) {
+            if (oIdx === item.correct) cls += ` is-correct`;
+            else if (oIdx === chosen) cls += ` is-wrong`;
+          }
+          return `<button type="button" class="${cls}" onclick="answerQuiz(${qIdx}, ${oIdx})">${optText}</button>`;
+        }).join(``);
+
+        let feedbackHtml = ``;
+        if (hasAnswered) {
+          const isOk = chosen === item.correct;
+          feedbackHtml = `
+            <div class="inset ${isOk ? `inset--positive` : `inset--error`}" style="margin-bottom: 0;">
+              <strong>${isOk ? `Bonne réponse !` : `Pas tout à fait.`}</strong> ${item.explain}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="quiz-card">
+            <p style="font-weight: 700; margin-bottom: var(--space-sm);">${item.q}</p>
+            <div class="quiz-options">${optionsHtml}</div>
+            ${feedbackHtml}
+          </div>
+        `;
+      }).join(``);
+
+      container.innerHTML = html;
+
+      const scoreText = document.getElementById(`quiz-score-text`);
+      if (scoreText) scoreText.textContent = `${correctCount} / ${QUIZ_DATA.length} questions validées`;
+      const heroQuiz = document.getElementById(`hero-quiz-val`);
+      if (heroQuiz) heroQuiz.textContent = `${correctCount} / ${QUIZ_DATA.length}`;
+    }
+
+    function answerQuiz(qIdx, oIdx) {
+      appState.quizAnswers[qIdx] = oIdx;
+      renderQuiz();
+      saveAppState();
+    }
+
+    /* ================================================================
+       EXPORT FICHE MÉMO & RÉINITIALISATION INLINE
+    ================================================================ */
+    function exportSummarySheet() {
+      const content = [
+        `FICHE MEMO - TD D'ALGEBRE LINEAIRE L2 (EEA / EI / ELN)`,
+        `=======================================================`,
+        ``,
+        `EXERCICE 1 - FORMES BILINEAIRES & QUADRATIQUES`,
+        `- Bilinearite : lineaire en x (y fixe) ET lineaire en y (x fixe).`,
+        `- Changement de base : M_B = tP * M_0 * P (congruence).`,
+        `- Forme g(x,y,z) = (x - 2y + 2z)^2 - 3(y - z/2)^2 - (25/4)z^2 -> rg = 3, sig = (1, 2).`,
+        `- Forme h(x,y,z,t) = 2(x - z)(y - t) = 1/2(x+y-z-t)^2 - 1/2(x-y-z+t)^2 -> rg = 2, sig = (1, 1).`,
+        ``,
+        `EXERCICE 2 - DIAGONALISATION 3x3 & EXPONENTIELLE`,
+        `- P_A(lambda) = (2 - lambda)(1 - lambda)(3 - lambda). Spectre : {1, 2, 3}.`,
+        `- Vecteurs propres : v1=(1,-1,0), v2=(2,-1,-2), v3=(1,-1,-2).`,
+        `- P^-1 = [[0, -1, 1/2], [1, 1, 0], [-1, -1, -1/2]].`,
+        `- A^n = P * diag(1, 2^n, 3^n) * P^-1. Verifier n=0 (I_3) et n=1 (A).`,
+        `- e^A = P * diag(e, e^2, e^3) * P^-1 (attention : 1^n -> e^1 = e).`,
+        ``,
+        `EXERCICE 3 - SUITES RECURRENTES COUPLEES`,
+        `- X_{n+1} = A X_n => X_n = A^n X_0 = P D^n (P^-1 X_0).`,
+        `- u_3 = -73, v_3 = 105, w_4 = 682.`,
+        `- u_n = -2 + 2^(n+3) - 5*3^n ; v_n = 2 - 2^(n+2) + 5*3^n ; w_n = -2^(n+3) + 10*3^n.`,
+        `- Au rang n=10 : u_10 = -287055, v_10 = 291151, w_10 = 582298.`
+      ].join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `fiche_memo_td_algebre_l2.txt`
+        });
+      }
+      const msg = document.getElementById(`global-status-msg`);
+      if (msg) {
+        msg.className = `inline-msg`;
+        msg.textContent = `Votre fiche mémo a été préparée au téléchargement.`;
+      }
+    }
+
+    function resetAllProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Cliquez encore pour tout effacer`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Réinitialiser ma progression`;
+
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      applyStateToDOM();
+      saveAppState();
+
+      const msg = document.getElementById(`global-status-msg`);
+      if (msg) {
+        msg.className = `inline-msg`;
+        msg.textContent = `Progression et simulateurs réinitialisés aux valeurs du TD.`;
+      }
+    }
+
+    /* ================================================================
+       RESTAURATION D'ÉTAT & INITIALISATION
+    ================================================================ */
+    function applyStateToDOM() {
+      updateGlobalLevelButtons();
+      Object.keys(CONCEPTS).forEach(renderConceptDecoder);
+      updateProgressUI();
+
+      // Restore Gauss inputs
+      const g = appState.gaussInputs || DEFAULT_STATE.gaussInputs;
+      [`xx`, `yy`, `zz`, `xy`, `xz`, `yz`].forEach(function (k) {
+        const el = document.getElementById(`g-${k}`);
+        if (el && typeof g[k] === `number`) el.value = g[k];
+      });
+      renderGaussOutput(getCurrentGaussResult());
+
+      // Restore Suite inputs
+      const s = appState.suiteInputs || DEFAULT_STATE.suiteInputs;
+      const eu = document.getElementById(`s-u0`);
+      const ev = document.getElementById(`s-v0`);
+      const ew = document.getElementById(`s-w0`);
+      const esl = document.getElementById(`s-nmax-slider`);
+      const ein = document.getElementById(`s-nmax-input`);
+      const esc = document.getElementById(`s-scale`);
+      if (eu) eu.value = s.u0;
+      if (ev) ev.value = s.v0;
+      if (ew) ew.value = s.w0;
+      if (esl) esl.value = s.nmax;
+      if (ein) ein.value = s.nmax;
+      if (esc) esc.value = s.scale || `linear`;
+      updateSuiteSimulation();
+
+      renderQuiz();
+      renderAllMath(document.body);
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), saved);
+            if (saved.conceptLevels) {
+              appState.conceptLevels = Object.assign({}, DEFAULT_STATE.conceptLevels, saved.conceptLevels);
+            }
+          }
+        }
+      } catch (e) {
+        // Fallback to default state
+      }
+
+      applyStateToDOM();
+      isInitializing = false;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    window.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>

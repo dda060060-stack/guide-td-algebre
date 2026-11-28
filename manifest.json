@@ -1,0 +1,16 @@
+{
+  "name": "Algèbre linéaire L2 — Guide pas à pas du TD",
+  "short_name": "Guide TD L2",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#162e51",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
