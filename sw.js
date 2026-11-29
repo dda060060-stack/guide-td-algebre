@@ -1,12 +1,11 @@
-const CACHE_NAME = 'guide-td-algebre-v1';
+const CACHE_NAME = 'guide-td-algebre-v5';
 const FILES_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg',
-  encodeURI('./Guide_Interactif_d_Algèbre_L2___Résolution_du_Sujet_TD_d_A.html')
+  './icon-td.png',
+  encodeURI('./TD_d_Algèbre_U-AUBEN_Expliqué_de_Zéro_(Niveau_CP1_à_L2_EEA.html')
 ];
-
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(FILES_TO_CACHE))
